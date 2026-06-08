@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Marketer English Trainer</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #181c24;
+    --panel2: #1f2530;
+    --accent: #ff6b35;
+    --accent2: #4ecdc4;
+    --text: #e8eaed;
+    --muted: #8b95a7;
+    --good: #4ade80;
+    --bad: #f87171;
+    --border: #2a3140;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #0f1115 0%, #1a1f2e 100%);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Meiryo", sans-serif;
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+  header {
+    text-align: center;
+    padding: 20px 0 30px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.5px;
+  }
+  .subtitle { color: var(--muted); margin-top: 8px; font-size: 14px; }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--panel);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent), #ff8c5a);
+    color: white;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    min-height: 400px;
+  }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Vocabulary list */
+  .vocab-item {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    transition: transform 0.15s;
+  }
+  .vocab-item:hover { transform: translateX(4px); border-color: var(--accent); }
+  .vocab-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .vocab-num {
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .vocab-en {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+  .vocab-jp {
+    color: var(--text);
+    font-size: 14px;
+  }
+  .vocab-example {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+    padding-left: 40px;
+    font-style: italic;
+    line-height: 1.6;
+  }
+  .vocab-example .en { color: #b8c5d6; font-style: normal; }
+  .speak-btn, .mic-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 4px;
+    font-family: inherit;
+  }
+  .speak-btn:hover, .mic-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .mic-btn.listening {
+    background: rgba(248,113,113,0.15);
+    color: #f87171;
+    border-color: #f87171;
+    animation: micPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes micPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(248,113,113,0.5); }
+    50%      { box-shadow: 0 0 0 8px rgba(248,113,113,0); }
+  }
+
+  /* Rate / Level control */
+  .rate-control, .level-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .rate-options, .level-options {
+    display: flex;
+    gap: 4px;
+    background: var(--panel);
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .rate-btn, .level-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+  }
+  .rate-btn:hover, .level-btn:hover { color: var(--text); }
+  .rate-btn.active {
+    background: linear-gradient(135deg, var(--accent2), #5dd9d1);
+    color: #0f1115;
+  }
+  .level-btn.active {
+    background: linear-gradient(135deg, var(--accent), #ff8c5a);
+    color: white;
+  }
+  .level-btn[data-level="daily"].active       { background: linear-gradient(135deg, #a78bfa, #7c3aed); color: #fff; }
+  .level-btn[data-level="beginner"].active    { background: linear-gradient(135deg, #4ade80, #22c55e); color: #0a0f0a; }
+  .level-btn[data-level="intermediate"].active { background: linear-gradient(135deg, #fb923c, #ea580c); color: #0a0f0a; }
+  .level-btn[data-level="advanced"].active    { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; }
+
+  /* Cache control row */
+  .cache-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  #cache-stats { color: var(--accent2); }
+  .cache-indicator { margin-left: 4px; }
+  .cache-indicator .cache-play {
+    color: var(--accent2);
+    border-color: rgba(78,205,196,0.4);
+  }
+  .cache-indicator .cache-play:hover { border-color: var(--accent2); }
+
+  /* Pronunciation practice result */
+  .practice-result {
+    margin-top: 10px;
+    padding: 12px 14px;
+    background: rgba(78,205,196,0.06);
+    border-left: 3px solid var(--accent2);
+    border-radius: 6px;
+    font-size: 13px;
+    display: none;
+  }
+  .practice-result.shown { display: block; }
+  .score-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 12px;
+    margin-right: 8px;
+    color: white;
+  }
+  .score-badge.excellent { background: #16a34a; }
+  .score-badge.good      { background: #ca8a04; }
+  .score-badge.fair      { background: #ea580c; }
+  .score-badge.poor      { background: #dc2626; }
+  .diff-line { margin-top: 8px; line-height: 1.9; }
+  .diff-line span { padding: 1px 3px; border-radius: 3px; }
+  .diff-match { color: #4ade80; }
+  .diff-sub   { background: rgba(251,146,60,0.18); color: #fb923c; text-decoration: underline dotted; }
+  .diff-del   { color: #f87171; text-decoration: line-through; opacity: 0.8; }
+  .diff-ins   { color: #60a5fa; font-style: italic; }
+  .you-said {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+  }
+  .you-said strong { color: var(--text); }
+  .diff-legend {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+  }
+
+  /* Flashcards */
+  .flashcard-wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .flashcard {
+    width: 100%;
+    max-width: 500px;
+    height: 280px;
+    background: linear-gradient(135deg, var(--panel2), #252c3a);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    cursor: pointer;
+    user-select: none;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .flashcard:hover { border-color: var(--accent2); }
+  .flashcard .term { font-size: 28px; font-weight: 700; color: var(--accent2); }
+  .flashcard .back-content { display: none; }
+  .flashcard.flipped .front-content { display: none; }
+  .flashcard.flipped .back-content { display: block; }
+  .flashcard .jp { font-size: 22px; margin-bottom: 16px; }
+  .flashcard .ex { font-size: 14px; color: var(--muted); font-style: italic; line-height: 1.6; }
+  .flashcard-controls { display: flex; gap: 12px; }
+  .btn {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #ff8c5a);
+    border: none;
+    color: white;
+  }
+  .progress {
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Roleplay */
+  .scenario-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .scenario-card {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .scenario-card:hover { border-color: var(--accent2); transform: translateY(-2px); }
+  .scenario-card.active { border-color: var(--accent); background: rgba(255,107,53,0.08); }
+  .scenario-title { font-weight: 700; color: var(--accent2); margin-bottom: 4px; font-size: 14px; }
+  .scenario-desc { color: var(--muted); font-size: 12px; }
+
+  .chat {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    min-height: 300px;
+    max-height: 500px;
+    overflow-y: auto;
+    margin-bottom: 16px;
+  }
+  .message {
+    margin-bottom: 14px;
+    display: flex;
+    gap: 10px;
+  }
+  .message.user { flex-direction: row-reverse; }
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+  .avatar.pm { background: var(--accent2); color: #0f1115; }
+  .avatar.user { background: var(--accent); color: white; }
+  .bubble {
+    background: #2a3140;
+    padding: 12px 16px;
+    border-radius: 12px;
+    max-width: 75%;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  .message.user .bubble { background: rgba(255,107,53,0.15); border: 1px solid rgba(255,107,53,0.3); }
+  .bubble .jp-hint {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+    border-top: 1px dashed var(--border);
+    padding-top: 6px;
+  }
+  .hint-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .hint-tag {
+    background: rgba(78,205,196,0.12);
+    color: var(--accent2);
+    border: 1px solid rgba(78,205,196,0.3);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .hint-tag:hover { background: rgba(78,205,196,0.25); }
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .input-row input {
+    flex: 1;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .input-row input:focus { outline: none; border-color: var(--accent); }
+  .sample-answer {
+    margin-top: 12px;
+    background: rgba(78,205,196,0.08);
+    border-left: 3px solid var(--accent2);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    display: none;
+  }
+  .sample-answer.shown { display: block; }
+  .sample-answer .label { color: var(--accent2); font-weight: 700; font-size: 11px; letter-spacing: 0.5px; }
+  .sample-answer .en { color: var(--text); margin: 6px 0; font-size: 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px 0 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🎛 Music Marketer English Trainer</h1>
+    <div class="subtitle">シンセ・リズムマシン・DAWプラグインのマーケター向け 英会話練習</div>
+  </header>
+
+  <div class="level-control">
+    <span>📖 コース:</span>
+    <div class="level-options" id="level-options">
+      <button class="level-btn active" data-level="daily">🗣 日常会話</button>
+      <button class="level-btn" data-level="beginner">🟢 初級</button>
+      <button class="level-btn" data-level="intermediate">🟠 中級</button>
+      <button class="level-btn" data-level="advanced">🔴 上級</button>
+    </div>
+    <span id="level-count" style="font-size:11px;"></span>
+  </div>
+
+  <div class="rate-control">
+    <span>🐢 発話速度:</span>
+    <div class="rate-options" id="rate-options">
+      <button class="rate-btn" data-rate="0.65">Low</button>
+      <button class="rate-btn active" data-rate="0.85">Med</button>
+      <button class="rate-btn" data-rate="1.0">High</button>
+    </div>
+    <button class="speak-btn" id="release-mic-btn" title="マイクを解放してタブのマイクインジケータを消します">🔇 マイク解放</button>
+    <span style="font-size:11px;">🎤 Practiceで発音添削</span>
+  </div>
+
+  <div class="cache-control">
+    <span id="cache-stats" title="録音はブラウザ内(IndexedDB)に保存され、ページを閉じても残ります">💾 録音キャッシュ: 確認中…</span>
+    <button class="speak-btn" id="refresh-cache-btn" title="件数を再計算">🔄 更新</button>
+    <button class="speak-btn" id="clear-cache-btn" title="保存した録音をすべて削除">🗑 全消去</button>
+  </div>
+
+  <div id="ios-note" style="display:none;max-width:680px;margin:0 auto 16px;padding:10px 14px;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.35);border-radius:10px;color:#c4b5fd;font-size:12px;line-height:1.6;">
+    📱 <strong>iPhone / iPad モード</strong>：iOSは音声認識（自動採点）に未対応のため、🎤Practiceは「<strong>録音 → お手本と聴き比べ</strong>」になります。1回タップで録音開始、もう一度タップで停止・保存。自動採点を使いたいときはPCのChromeでご利用ください。
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-view="vocab">📚 Vocabulary</button>
+    <button class="tab" data-view="flash">🎴 Flashcards</button>
+    <button class="tab" data-view="roleplay">🎙 Roleplay</button>
+  </div>
+
+  <div class="panel">
+    <!-- VOCAB VIEW -->
+    <div class="view active" id="view-vocab">
+      <div id="vocab-list"></div>
+    </div>
+
+    <!-- FLASHCARD VIEW -->
+    <div class="view" id="view-flash">
+      <div class="flashcard-wrap">
+        <div class="progress" id="flash-progress">1 / 20</div>
+        <div class="flashcard" id="flashcard">
+          <div class="front-content">
+            <div class="term" id="flash-term"></div>
+            <div style="margin-top:20px;color:var(--muted);font-size:12px;">タップして意味を表示</div>
+          </div>
+          <div class="back-content">
+            <div class="jp" id="flash-jp"></div>
+            <div class="ex" id="flash-ex"></div>
+          </div>
+        </div>
+        <div class="flashcard-controls">
+          <button class="btn" id="flash-prev">← Prev</button>
+          <button class="btn" id="flash-speak">🔊 Speak</button>
+          <button class="btn mic-btn" id="flash-practice" style="font-size:14px;padding:10px 18px;">🎤 Practice</button>
+          <button class="btn" id="flash-shuffle">🔀 Shuffle</button>
+          <button class="btn btn-primary" id="flash-next">Next →</button>
+        </div>
+        <div class="practice-result" id="flash-result" style="width:100%;max-width:500px;"></div>
+      </div>
+    </div>
+
+    <!-- ROLEPLAY VIEW -->
+    <div class="view" id="view-roleplay">
+      <div style="margin-bottom:12px;color:var(--muted);font-size:13px;">
+        シナリオを選んでください。PMが英語で質問してきます。下のヒント語彙を使って答えてみましょう。
+      </div>
+      <div class="scenario-picker" id="scenario-picker"></div>
+      <div id="roleplay-area" style="display:none;">
+        <div class="chat" id="chat"></div>
+        <div class="hint-tags" id="hint-tags"></div>
+        <div class="input-row">
+          <input type="text" id="user-input" placeholder="ここに英語で答えを入力... (Enter or 🎤)">
+          <button class="btn mic-btn" id="dictate-btn" title="音声入力">🎤</button>
+          <button class="btn btn-primary" id="send-btn">Send</button>
+          <button class="btn" id="hint-btn">💡 Hint</button>
+        </div>
+        <div class="sample-answer" id="sample-answer">
+          <span class="label">SAMPLE ANSWER</span>
+          <button class="mic-btn" id="sample-practice-btn" style="float:right;">🎤 サンプルを音読練習</button>
+          <div class="en" id="sample-en"></div>
+          <div style="color:var(--muted);font-size:12px;" id="sample-jp"></div>
+          <div class="practice-result" id="sample-result"></div>
+        </div>
+        <div style="margin-top:16px;text-align:right;">
+          <button class="btn" id="next-turn-btn">次の質問へ →</button>
+          <button class="btn" id="reset-scenario-btn">← シナリオ選択に戻る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Built for music tech marketers · Use the Web Speech API for pronunciation 🔊</footer>
+</div>
+
+<script>
+// ============================================
+// PLATFORM DETECTION
+// ============================================
+// Detect iOS (where the Web Speech Recognition API is unavailable).
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.platform || '')
+  || (/Macintosh/.test(navigator.userAgent || '') && 'ontouchend' in document);
+
+// ============================================
+// VOCABULARY DATA (20 phrases)
+// ============================================
+const VOCAB_BY_LEVEL = {
+  // ============================================================
+  // 日常会話 — 初対面・お店・道案内など毎日使う定型表現
+  // ============================================================
+  daily: [
+    { en: "What's your name?", jp: "お名前は何ですか？", exEn: "Hi, what's your name?", exJp: "こんにちは、お名前は何ですか？" },
+    { en: "Where are you from?", jp: "出身はどこですか？", exEn: "Nice to meet you. Where are you from?", exJp: "はじめまして。出身はどこですか？" },
+    { en: "Where do you live?", jp: "どこに住んでいますか？", exEn: "And where do you live now?", exJp: "今はどこに住んでいますか？" },
+    { en: "How are you?", jp: "元気ですか？", exEn: "Hey Sarah, how are you today?", exJp: "やあサラ、今日は元気？" },
+    { en: "How about you?", jp: "あなたはどうですか？", exEn: "I'm great, thanks. How about you?", exJp: "おかげさまで。あなたはどう？" },
+    { en: "Nice to meet you.", jp: "はじめまして", exEn: "Nice to meet you, I'm Koh.", exJp: "はじめまして、コウです。" },
+    { en: "What are you doing?", jp: "何をしていますか？", exEn: "Hey, what are you doing right now?", exJp: "やあ、今何してるの？" },
+    { en: "Do you speak English?", jp: "英語を話しますか？", exEn: "Excuse me, do you speak English?", exJp: "すみません、英語を話されますか？" },
+    { en: "Why are you studying English?", jp: "なぜ英語を勉強していますか？", exEn: "Why are you studying English?", exJp: "なぜ英語を勉強しているのですか？" },
+    { en: "Because I want to travel abroad.", jp: "海外旅行に行きたいからです", exEn: "Because I want to travel abroad someday.", exJp: "いつか海外旅行に行きたいからです。" },
+    { en: "How long have you been learning English?", jp: "どのくらい英語を学んでいますか？", exEn: "How long have you been learning English?", exJp: "どれくらい英語を学んでいますか？" },
+    { en: "What's your hobby?", jp: "趣味は何ですか？", exEn: "What's your hobby on weekends?", exJp: "週末の趣味は何ですか？" },
+    { en: "Have you ever been to Japan?", jp: "日本に行ったことはありますか？", exEn: "Have you ever been to Japan?", exJp: "日本に行ったことはありますか？" },
+    { en: "Have you ever eaten sushi?", jp: "お寿司を食べたことはありますか？", exEn: "Have you ever eaten real sushi in Japan?", exJp: "日本で本物のお寿司を食べたことはありますか？" },
+    { en: "Have you ever tried skydiving?", jp: "スカイダイビングをしたことはありますか？", exEn: "Have you ever tried skydiving?", exJp: "スカイダイビングをしたことはありますか？" },
+    { en: "May I ask you a question?", jp: "質問してもいいですか？", exEn: "Excuse me, may I ask you a question?", exJp: "すみません、質問してもいいですか？" },
+    { en: "May I borrow your pen?", jp: "ペンを借りてもいいですか？", exEn: "May I borrow your pen for a moment?", exJp: "少しの間ペンを借りてもいいですか？" },
+    { en: "May I use your phone?", jp: "電話を借りてもいいですか？", exEn: "Excuse me, may I use your phone?", exJp: "すみません、電話を借りてもいいですか？" },
+    { en: "When did you start learning English?", jp: "いつ英語を学び始めましたか？", exEn: "When did you start learning English?", exJp: "いつ英語の勉強を始めましたか？" },
+    { en: "When did you move to this city?", jp: "いつこの街に引っ越しましたか？", exEn: "When did you move to this city?", exJp: "いつこの街に引っ越してきましたか？" },
+    { en: "Do you like coffee?", jp: "コーヒーは好きですか？", exEn: "Do you like coffee or tea?", exJp: "コーヒーとお茶、どちらが好きですか？" },
+    { en: "What does this word mean?", jp: "この単語はどういう意味ですか？", exEn: "Sorry, what does this word mean?", exJp: "すみません、この単語はどういう意味ですか？" },
+    { en: "Can you help me with this?", jp: "これを手伝ってもらえますか？", exEn: "Can you help me with this, please?", exJp: "これ、手伝ってもらえますか？" },
+    { en: "Can you drive a car?", jp: "車の運転はできますか？", exEn: "Can you drive a manual car?", exJp: "マニュアル車の運転はできますか？" },
+    { en: "Do you have a pen?", jp: "ペンを持っていますか？", exEn: "Excuse me, do you have a pen I could borrow?", exJp: "すみません、ペンを貸してもらえませんか？" },
+    { en: "Could you say that again?", jp: "もう一度言ってもらえますか？", exEn: "Sorry, could you say that again?", exJp: "すみません、もう一度言ってもらえますか？" },
+    { en: "How much is this?", jp: "これはいくらですか？", exEn: "Excuse me, how much is this?", exJp: "すみません、これはいくらですか？" },
+    { en: "How much is a cup of coffee?", jp: "コーヒー1杯はいくらですか？", exEn: "How much is a cup of coffee here?", exJp: "ここのコーヒー1杯はいくらですか？" },
+    { en: "How much is the ticket?", jp: "チケットはいくらですか？", exEn: "How much is the ticket to the concert?", exJp: "コンサートのチケットはいくらですか？" },
+    { en: "I want to go to the station.", jp: "駅に行きたいです", exEn: "I want to go to the station, please.", exJp: "駅に行きたいのですが。" },
+    { en: "How do I get to the museum?", jp: "美術館まではどうやって行きますか？", exEn: "Excuse me, how do I get to the museum?", exJp: "すみません、美術館までどう行けばいいですか？" },
+    { en: "Which color do you prefer?", jp: "どの色がお好きですか？", exEn: "Which color do you prefer, red or blue?", exJp: "赤と青、どちらの色が好きですか？" },
+    { en: "Which restaurant is your favorite?", jp: "どのレストランがお気に入りですか？", exEn: "Which restaurant is your favorite in this area?", exJp: "この辺りでお気に入りのレストランはどこですか？" },
+    { en: "Which way should I go?", jp: "どちらに行けばいいですか？", exEn: "Which way should I go from here?", exJp: "ここからどちらに行けばいいですか？" },
+    { en: "Who is that person?", jp: "あの方はどなたですか？", exEn: "Excuse me, who is that person over there?", exJp: "すみません、あちらの方はどなたですか？" },
+    { en: "What time is it?", jp: "今何時ですか？", exEn: "Excuse me, what time is it now?", exJp: "すみません、今何時ですか？" },
+    { en: "What's your favorite dish?", jp: "おすすめの料理は何ですか？", exEn: "What's your favorite dish here?", exJp: "ここのおすすめ料理は何ですか？" },
+    { en: "Please give me this.", jp: "これをください", exEn: "I'll have this one, please.", exJp: "これをください。" },
+    { en: "Could I have the bill, please?", jp: "お会計をお願いします", exEn: "Excuse me, could I have the bill, please?", exJp: "すみません、お会計をお願いします。" },
+    { en: "Could you do me a favor?", jp: "お願いがあるのですが", exEn: "Could you do me a favor and pick up my package?", exJp: "お願いがあるのですが、荷物を受け取ってもらえますか？" },
+    { en: "Excuse me.", jp: "すみません", exEn: "Excuse me, can I get past?", exJp: "すみません、通してもらえますか？" },
+    { en: "Thank you so much.", jp: "どうもありがとうございます", exEn: "Thank you so much for your help.", exJp: "助けてくれて本当にありがとうございます。" },
+    { en: "You're welcome.", jp: "どういたしまして", exEn: "You're welcome, anytime.", exJp: "どういたしまして、いつでもどうぞ。" },
+    { en: "I'm sorry.", jp: "ごめんなさい", exEn: "I'm sorry, I didn't mean to.", exJp: "ごめんなさい、そんなつもりはなかったです。" },
+    { en: "No problem.", jp: "問題ないですよ", exEn: "No problem at all.", exJp: "全然問題ないですよ。" },
+    { en: "See you later.", jp: "またあとで", exEn: "Okay, see you later!", exJp: "じゃあ、またあとで！" },
+    { en: "Have a nice day.", jp: "良い1日を", exEn: "Thanks, have a nice day!", exJp: "ありがとう、良い1日を！" },
+    { en: "What do you do?", jp: "お仕事は何ですか？", exEn: "By the way, what do you do for work?", exJp: "ところで、お仕事は何をされていますか？" },
+    { en: "Where's the bathroom?", jp: "トイレはどこですか？", exEn: "Excuse me, where's the bathroom?", exJp: "すみません、トイレはどこですか？" },
+    { en: "I don't understand.", jp: "分かりません", exEn: "Sorry, I don't understand. Could you explain again?", exJp: "すみません、分かりません。もう一度説明してもらえますか？" }
+  ],
+
+  // ============================================================
+  // 初級 — 短い文 (4〜7語) / 日常的な単語
+  // ============================================================
+  beginner: [
+    { en: "Plugin", jp: "プラグイン", exEn: "This is a great plugin.", exJp: "これは良いプラグインです。" },
+    { en: "Preset", jp: "プリセット", exEn: "Let's add more presets.", exJp: "プリセットをもっと追加しましょう。" },
+    { en: "Sound", jp: "サウンド／音色", exEn: "I love this sound.", exJp: "この音色が大好きです。" },
+    { en: "Demo", jp: "デモ", exEn: "Can I see a demo?", exJp: "デモを見られますか？" },
+    { en: "Release", jp: "リリース／発売", exEn: "When is the release?", exJp: "いつ発売ですか？" },
+    { en: "Launch", jp: "ローンチ", exEn: "The launch is next month.", exJp: "ローンチは来月です。" },
+    { en: "Price", jp: "価格", exEn: "What's the price?", exJp: "価格はいくらですか？" },
+    { en: "Discount", jp: "割引", exEn: "We offer a 20% discount.", exJp: "20%割引を提供します。" },
+    { en: "User", jp: "ユーザー", exEn: "Our users love it.", exJp: "ユーザーは気に入っています。" },
+    { en: "Customer", jp: "顧客", exEn: "Customers want more features.", exJp: "顧客はもっと機能を求めています。" },
+    { en: "Feedback", jp: "フィードバック", exEn: "Thanks for your feedback.", exJp: "フィードバックをありがとう。" },
+    { en: "Bug", jp: "バグ", exEn: "We found a bug.", exJp: "バグを見つけました。" },
+    { en: "Fix", jp: "修正する", exEn: "We'll fix it soon.", exJp: "すぐに修正します。" },
+    { en: "Update", jp: "アップデート", exEn: "Please install the update.", exJp: "アップデートを入れてください。" },
+    { en: "Free", jp: "無料", exEn: "It's free for one month.", exJp: "1ヶ月間無料です。" },
+    { en: "Trial", jp: "トライアル", exEn: "Start a free trial.", exJp: "無料トライアルを始めましょう。" },
+    { en: "Download", jp: "ダウンロード", exEn: "Where can I download it?", exJp: "どこでダウンロードできますか？" },
+    { en: "Install", jp: "インストール", exEn: "It's easy to install.", exJp: "インストールは簡単です。" },
+    { en: "Hardware", jp: "ハードウェア", exEn: "We make hardware too.", exJp: "私たちはハードウェアも作ります。" },
+    { en: "Software", jp: "ソフトウェア", exEn: "The software is ready.", exJp: "ソフトウェアの準備ができました。" },
+    { en: "Compatible", jp: "互換性のある", exEn: "Is it compatible with Mac?", exJp: "Macと互換性ありますか？" },
+    { en: "Feature", jp: "機能", exEn: "Let's add this feature.", exJp: "この機能を追加しましょう。" },
+    { en: "Bundle", jp: "バンドル", exEn: "Buy the bundle for $199.", exJp: "199ドルでバンドル購入できます。" },
+    { en: "Sale", jp: "セール", exEn: "It's on sale this week.", exJp: "今週はセール中です。" },
+    { en: "Support", jp: "サポート", exEn: "We provide email support.", exJp: "メールサポートを提供します。" },
+    { en: "Manual", jp: "マニュアル", exEn: "Check the manual.", exJp: "マニュアルを確認してください。" },
+    { en: "Video", jp: "動画", exEn: "Here's a tutorial video.", exJp: "チュートリアル動画です。" },
+    { en: "Meeting", jp: "ミーティング", exEn: "Let's set up a meeting.", exJp: "ミーティングを設定しましょう。" },
+    { en: "Schedule", jp: "スケジュール", exEn: "What's your schedule today?", exJp: "今日のご都合はいかがですか？" },
+    { en: "Deadline", jp: "締め切り", exEn: "The deadline is Friday.", exJp: "締め切りは金曜です。" },
+    { en: "Got it", jp: "了解", exEn: "Got it, thanks.", exJp: "了解、ありがとう。" },
+    { en: "Sounds good", jp: "いいですね", exEn: "Sounds good to me.", exJp: "いいですね。" },
+    { en: "Make sense", jp: "理にかなう／分かる", exEn: "That makes sense.", exJp: "なるほど、分かります。" },
+    { en: "Let me check", jp: "確認します", exEn: "Let me check and get back.", exJp: "確認して連絡します。" },
+    { en: "Quick question", jp: "簡単な質問", exEn: "I have a quick question.", exJp: "簡単な質問があります。" },
+    { en: "Roadmap", jp: "ロードマップ", exEn: "What's on the roadmap?", exJp: "ロードマップに何がありますか？" },
+    { en: "Target", jp: "ターゲット", exEn: "Who is the target user?", exJp: "ターゲットユーザーは誰ですか？" },
+    { en: "Beta", jp: "ベータ", exEn: "We need beta testers.", exJp: "ベータテスターが必要です。" },
+    { en: "Sample", jp: "サンプル", exEn: "Send me a sample.", exJp: "サンプルを送ってください。" },
+    { en: "Loop", jp: "ループ", exEn: "This loop sounds great.", exJp: "このループは素晴らしい。" },
+    { en: "Sync", jp: "同期", exEn: "Sync the tempo.", exJp: "テンポを同期させて。" },
+    { en: "Effect", jp: "エフェクト", exEn: "Add a reverb effect.", exJp: "リバーブを追加して。" },
+    { en: "Mix", jp: "ミックス", exEn: "Let's mix the track.", exJp: "トラックをミックスしましょう。" },
+    { en: "Track", jp: "トラック", exEn: "Mute that track.", exJp: "そのトラックをミュート。" },
+    { en: "Tempo", jp: "テンポ", exEn: "Set the tempo to 120.", exJp: "テンポを120に設定。" },
+    { en: "Knob", jp: "ノブ", exEn: "Turn the knob slowly.", exJp: "ノブをゆっくり回す。" },
+    { en: "Fader", jp: "フェーダー", exEn: "Move the fader up.", exJp: "フェーダーを上げる。" },
+    { en: "Volume", jp: "ボリューム", exEn: "Lower the volume.", exJp: "音量を下げて。" },
+    { en: "Beat", jp: "ビート", exEn: "Make a new beat.", exJp: "新しいビートを作る。" },
+    { en: "DAW", jp: "DAW", exEn: "Which DAW do you use?", exJp: "どのDAWを使いますか？" }
+  ],
+
+  // ============================================================
+  // 中級 — 8〜15語の文 / マーケ・PM 概念
+  // ============================================================
+  intermediate: [
+    { en: "Use case", jp: "ユースケース／使用シーン", exEn: "What's the main use case for live performers?", exJp: "ライブパフォーマー向けの主なユースケースは何ですか？" },
+    { en: "Target persona", jp: "ターゲットペルソナ", exEn: "Our persona is a 25-year-old bedroom producer.", exJp: "ペルソナは25歳のベッドルームプロデューサーです。" },
+    { en: "Pain point", jp: "ペインポイント／悩みの種", exEn: "Latency is a big pain point for Windows users.", exJp: "レイテンシーはWindowsユーザーの大きな悩みです。" },
+    { en: "Value proposition", jp: "バリュープロポジション／価値提案", exEn: "Our value prop is analog warmth at digital prices.", exJp: "価値提案はデジタル価格でアナログの温かみです。" },
+    { en: "Positioning", jp: "ポジショニング", exEn: "How should we position this against Korg?", exJp: "Korgに対してどうポジショニングすべきですか？" },
+    { en: "Go-to-market (GTM)", jp: "市場投入戦略", exEn: "We need a clear GTM plan before launch.", exJp: "ローンチ前に明確なGTM計画が必要です。" },
+    { en: "Workflow", jp: "ワークフロー", exEn: "It fits naturally into a producer's workflow.", exJp: "プロデューサーのワークフローに自然に溶け込みます。" },
+    { en: "Onboarding", jp: "オンボーディング", exEn: "Let's improve the onboarding for first-time users.", exJp: "初回ユーザー向けのオンボーディングを改善しましょう。" },
+    { en: "Latency", jp: "レイテンシー", exEn: "Latency should stay under 10 milliseconds.", exJp: "レイテンシーは10ms以下に抑えるべきです。" },
+    { en: "Form factor", jp: "フォームファクター", exEn: "The desktop form factor sells better than the rack.", exJp: "デスクトップ筐体はラックより売れます。" },
+    { en: "Crossgrade", jp: "クロスグレード", exEn: "Offer a crossgrade discount for Arturia users.", exJp: "Arturiaユーザーにクロスグレード割引を提供しよう。" },
+    { en: "Subscription", jp: "サブスクリプション", exEn: "Are we moving to a subscription pricing model?", exJp: "サブスク価格モデルに移行しますか？" },
+    { en: "Perpetual license", jp: "永続ライセンス", exEn: "Most pros still prefer a perpetual license.", exJp: "プロの多くはまだ永続ライセンスを好みます。" },
+    { en: "Trade show", jp: "展示会", exEn: "Let's demo this at NAMM in January.", exJp: "1月のNAMMでこれをデモしましょう。" },
+    { en: "Beta tester", jp: "ベータテスター", exEn: "We recruited 50 beta testers from power users.", exJp: "パワーユーザーから50名のベータテスターを集めました。" },
+    { en: "SKU", jp: "SKU", exEn: "We need three SKUs for the EU market.", exJp: "EU市場向けに3つのSKUが必要です。" },
+    { en: "Endorser", jp: "エンドーサー", exEn: "Which artists should we approach for endorsement?", exJp: "どのアーティストにエンドースを打診すべきですか？" },
+    { en: "Roll out", jp: "展開する", exEn: "We'll roll out in phases starting next month.", exJp: "来月から段階的に展開します。" },
+    { en: "Soft launch", jp: "ソフトローンチ", exEn: "Let's try a soft launch in the EU first.", exJp: "まずEUでソフトローンチを試しましょう。" },
+    { en: "Pre-order", jp: "予約販売", exEn: "Pre-orders open next Monday morning.", exJp: "予約は来週月曜の朝に開始します。" },
+    { en: "Conversion", jp: "コンバージョン／転換率", exEn: "Our trial-to-paid conversion is around 15%.", exJp: "トライアルから有料への転換率は約15%です。" },
+    { en: "Churn", jp: "チャーン／解約", exEn: "Subscription churn has been rising this quarter.", exJp: "今四半期はサブスクの解約率が上昇しています。" },
+    { en: "Retention", jp: "リテンション／継続率", exEn: "Retention improved after the v2 update.", exJp: "v2アップデート後にリテンションが改善しました。" },
+    { en: "Engagement", jp: "エンゲージメント", exEn: "Engagement spikes on weekends.", exJp: "週末にエンゲージメントが急上昇します。" },
+    { en: "Funnel", jp: "ファネル", exEn: "Where do users drop off in the funnel?", exJp: "ユーザーはファネルのどこで離脱しますか？" },
+    { en: "Lead", jp: "リード／見込み客", exEn: "We got 300 leads from the campaign.", exJp: "キャンペーンから300件のリードを獲得しました。" },
+    { en: "Stakeholder", jp: "ステークホルダー", exEn: "Let's align all stakeholders before deciding.", exJp: "決定前にすべてのステークホルダーをすり合わせましょう。" },
+    { en: "Align on", jp: "合意する", exEn: "Let's align on the launch date this week.", exJp: "今週中にローンチ日について合意しましょう。" },
+    { en: "Circle back", jp: "後ほど戻る", exEn: "I'll circle back on pricing tomorrow.", exJp: "価格について明日改めて連絡します。" },
+    { en: "Loop in", jp: "関与させる", exEn: "Loop in the engineering team for this question.", exJp: "この質問にはエンジニアを巻き込んでください。" },
+    { en: "Touch base", jp: "連絡を取る", exEn: "Let's touch base again next week.", exJp: "来週また連絡を取りましょう。" },
+    { en: "Move the needle", jp: "大きく動かす", exEn: "This change won't really move the needle on revenue.", exJp: "この変更は収益を大きく動かさないでしょう。" },
+    { en: "Low-hanging fruit", jp: "簡単に取れる成果", exEn: "Fixing the preset browser is low-hanging fruit.", exJp: "プリセットブラウザの修正は容易な改善です。" },
+    { en: "Out of scope", jp: "範囲外", exEn: "Cloud sync is out of scope for v1.", exJp: "クラウド同期はv1の範囲外です。" },
+    { en: "Backlog", jp: "バックログ", exEn: "Add this idea to the backlog for now.", exJp: "このアイデアを当面バックログに追加してください。" },
+    { en: "Sprint", jp: "スプリント", exEn: "We'll tackle this in next sprint.", exJp: "次のスプリントで対応します。" },
+    { en: "Firmware", jp: "ファームウェア", exEn: "Push the firmware update by Friday.", exJp: "金曜までにファームウェアアップデートを公開してください。" },
+    { en: "Polyphony", jp: "ポリフォニー", exEn: "We doubled the polyphony from 8 to 16 voices.", exJp: "ポリフォニーを8音から16音に倍増しました。" },
+    { en: "Modulation", jp: "モジュレーション", exEn: "The mod matrix is much more flexible now.", exJp: "モジュレーションマトリクスがかなり柔軟になりました。" },
+    { en: "Demo unit", jp: "デモ機", exEn: "Send a demo unit to the Sonicstate reviewer.", exJp: "Sonicstateのレビュアーにデモ機を送ってください。" },
+    { en: "End of life", jp: "製品終了", exEn: "The X5 reaches end of life in March.", exJp: "X5は3月に製品終了を迎えます。" },
+    { en: "Localization", jp: "ローカライゼーション", exEn: "We're localizing into Japanese and German next.", exJp: "次は日本語とドイツ語へのローカライズを行います。" },
+    { en: "Pricing tier", jp: "価格帯", exEn: "Let's add a mid-tier at $99 for accessibility.", exJp: "入手しやすさのため99ドルの中間価格帯を追加しよう。" },
+    { en: "Margin", jp: "利益率", exEn: "Hardware margin is thin compared to software.", exJp: "ソフトウェアと比べてハードウェアの利益率は薄いです。" },
+    { en: "Forecast", jp: "予測／見通し", exEn: "Update the revenue forecast after launch week.", exJp: "ローンチ週間後に収益予測を更新してください。" },
+    { en: "Hands-on", jp: "実機体験", exEn: "Reviewers need hands-on time before launch.", exJp: "レビュアーはローンチ前に実機体験が必要です。" },
+    { en: "Ship it", jp: "出荷／リリースする", exEn: "Let's ship it Friday if QA passes.", exJp: "QAが通れば金曜にリリースしましょう。" },
+    { en: "Wrap up", jp: "まとめる", exEn: "Let's wrap up — anything else to cover?", exJp: "まとめましょう。他にカバーすべき項目は？" },
+    { en: "Walk through", jp: "通して説明する", exEn: "Can you walk me through the pricing logic?", exJp: "価格ロジックを通して説明してもらえますか？" },
+    { en: "Take it offline", jp: "別途議論する", exEn: "Let's take this conversation offline.", exJp: "この話は別途議論しましょう。" }
+  ],
+
+  // ============================================================
+  // 上級 — 25〜40語の複文 / 戦略・財務・専門概念
+  // ============================================================
+  advanced: [
+    { en: "Total addressable market (TAM)", jp: "総獲得可能市場", exEn: "Before we commit R&D budget to the new modular line, we should size the TAM rigorously and stress-test the assumptions against published Eurorack growth data from the last three years.", exJp: "新しいモジュラーラインに研究開発予算を投じる前に、TAMを厳密に算出し、過去3年間のEurorack公表成長データに対して仮定をストレステストすべきです。" },
+    { en: "Cannibalization", jp: "カニバリゼーション／自社製品の食い合い", exEn: "If we discount the flagship by 30% during the holiday window, we'll certainly see strong unit volume, but at the cost of cannibalizing the upcoming Mk II launch only six months out.", exJp: "フラッグシップをホリデー期間中に30%割引すれば確かに販売台数は伸びますが、わずか6ヶ月後に控えるMk IIローンチを食い合うことになります。" },
+    { en: "Differentiator", jp: "差別化要因", exEn: "Modulation depth alone isn't a meaningful differentiator anymore — almost every competitor matches us spec-for-spec, so messaging needs to lean into the artist-led narrative that hardware specs can't replicate.", exJp: "もはやモジュレーションの深さだけでは意味のある差別化要因にはなりません。ほぼ全ての競合がスペック面で並んでいるため、ハードのスペックでは再現できないアーティスト主導のストーリーに寄せたメッセージングが必要です。" },
+    { en: "Cost of goods sold (COGS)", jp: "売上原価", exEn: "Even after the supplier renegotiation last quarter, COGS on the keybed module limits our blended gross margin to roughly 38% at the proposed retail price, which is below the company target.", exJp: "前四半期のサプライヤー再交渉後でも、キーベッドモジュールのCOGSは想定小売価格でブレンド粗利を約38%に制限しており、これは社内目標を下回ります。" },
+    { en: "Competitive moat", jp: "競争優位の堀", exEn: "Our proprietary modeling engine is the closest thing to a real competitive moat we have, so positioning and messaging should consistently reinforce it as a hard-to-copy structural advantage.", exJp: "自社の独自モデリングエンジンが、唯一の本物の競争優位の堀に近い存在なので、ポジショニングとメッセージングは一貫して模倣困難な構造的優位として強化すべきです。" },
+    { en: "Voice of customer (VoC)", jp: "顧客の声", exEn: "Synthesizing six months of support tickets, forum threads, and beta feedback, the voice of customer clearly points to preset organization as the single highest-priority improvement for the next release.", exJp: "6ヶ月分のサポートチケット、フォーラムスレッド、ベータフィードバックを統合すると、VoCは次回リリースで最優先すべき改善としてプリセット整理を明確に指し示しています。" },
+    { en: "Net promoter score (NPS)", jp: "ネットプロモータースコア", exEn: "Our NPS jumped from 32 to 51 after the v2.0 release, driven mostly by users who switched from Diva and explicitly cited CPU efficiency as the reason they recommend us.", exJp: "v2.0リリース後にNPSは32から51に跳ね上がり、その大半はDivaから乗り換えてCPU効率を推奨理由として明示したユーザーによるものです。" },
+    { en: "Customer acquisition cost (CAC)", jp: "顧客獲得コスト", exEn: "Influencer-led campaigns have driven CAC down by roughly 22% year-on-year, even as paid social costs rose, which validates our shift away from pure performance media.", exJp: "インフルエンサー主導のキャンペーンは、有料SNSコストが上がる中でもCACを前年比約22%下げており、純粋なパフォーマンスメディアからの転換が正しかったことを裏付けます。" },
+    { en: "Lifetime value (LTV)", jp: "顧客生涯価値", exEn: "If we can lift LTV through expansion sales of preset packs and sound libraries, the math on subsidizing the entry-tier with aggressive promotional pricing becomes far more attractive.", exJp: "プリセットパックやサウンドライブラリの追加販売でLTVを引き上げられれば、エントリー層を積極的な販促価格で補助する計算ははるかに魅力的になります。" },
+    { en: "Attribution model", jp: "アトリビューションモデル", exEn: "The current last-click attribution model significantly undercounts long-form YouTube reviews, so we're piloting a multi-touch model this quarter to better inform next year's media mix.", exJp: "現在のラストクリック型アトリビューションは長尺YouTubeレビューを大幅に過小評価しているため、今四半期にマルチタッチモデルを試験運用し、来年のメディアミックスをより良く設計します。" },
+    { en: "Cohort analysis", jp: "コホート分析", exEn: "Cohort analysis shows that users onboarded during the holiday sale churn 18% faster than organic signups within the first 90 days, which raises questions about discount-driven lead quality.", exJp: "コホート分析によると、ホリデーセールでオンボーディングされたユーザーは最初の90日で有機登録者より18%早く解約しており、値引き主導の獲得リードの質に疑問が生じます。" },
+    { en: "A/B test", jp: "A/Bテスト", exEn: "We A/B tested the checkout page with and without a curated bundle upsell, and the variant featuring a single recommended bundle lifted average order value by approximately 11% with no measurable conversion drop.", exJp: "チェックアウトページでバンドルアップセル有/無のA/Bテストを行い、単一の推奨バンドルを提示するバリエーションは測定可能な転換率低下なしに平均注文単価を約11%押し上げました。" },
+    { en: "Phased rollout", jp: "段階的ロールアウト", exEn: "Let's design a phased rollout — closed beta to power users in week one, public launch to the existing customer base in week three, and broad acquisition campaigns starting in week five.", exJp: "段階的ロールアウトを設計しましょう。第1週はパワーユーザー向けクローズドベータ、第3週は既存顧客向け公開ローンチ、第5週から広範な獲得キャンペーンを開始します。" },
+    { en: "Pricing elasticity", jp: "価格弾力性", exEn: "Pre-launch survey data suggests pricing elasticity flattens noticeably above $349, so anchoring at $399 with a $349 early-bird tier could capture both price-sensitive and value-seeking segments.", exJp: "ローンチ前のアンケートデータは、価格感度が349ドル超で目に見えて鈍化することを示唆しており、399ドルにアンカリングしつつ349ドルの早期予約枠を設ければ両セグメントを取り込めます。" },
+    { en: "Brand equity", jp: "ブランドエクイティ／ブランド資産", exEn: "Eroding brand equity through aggressive discounting hurts the business more than the quarter-end revenue lift justifies, especially in the prosumer segment we've spent five years carefully cultivating.", exJp: "攻撃的な値引きでブランド資産を毀損することは、四半期末の収益押し上げが正当化する以上に事業を傷つけます。特に5年かけて育ててきたプロシューマー層では顕著です。" },
+    { en: "Anchoring", jp: "アンカリング", exEn: "By positioning the premium SKU at $899, we anchor perception of the lineup so that the $499 standard model feels like a clear value choice rather than a budget compromise.", exJp: "プレミアムSKUを899ドルに位置付けることで製品ラインの認識をアンカリングし、499ドルのスタンダードモデルが予算上の妥協ではなく明確な価値の選択肢に感じられるようにします。" },
+    { en: "Crossover appeal", jp: "クロスオーバーアピール", exEn: "The new sampler has genuine crossover appeal between beatmakers and synth players, so we should seriously consider co-marketing with at least one synth-focused publication alongside the hip-hop press.", exJp: "新サンプラーはビートメイカーとシンセ奏者の間で本物のクロスオーバーアピールを持っており、ヒップホップ系メディアと並行して少なくとも1社のシンセ専門メディアとの共同マーケを検討すべきです。" },
+    { en: "Halo effect", jp: "ハロー効果", exEn: "A successful flagship launch typically creates a measurable halo effect across the entire product line — we usually see 20-30% lift on legacy SKUs in the eight weeks following the headline release.", exJp: "成功したフラッグシップローンチは通常、製品ライン全体に測定可能なハロー効果を生み出し、目玉リリース後の8週間で旧SKUに20〜30%の押し上げを見ます。" },
+    { en: "Soft launch", jp: "ソフトローンチ", exEn: "We're planning a soft launch in Japan first to pressure-test localization quality, distribution logistics, and warranty processes before committing to the global hard launch in Q3.", exJp: "Q3のグローバルハードローンチに踏み切る前に、ローカライゼーション品質、流通ロジスティクス、保証プロセスを実戦テストするため、まず日本でソフトローンチを計画しています。" },
+    { en: "Hard launch", jp: "ハードローンチ／本格発表", exEn: "The hard launch requires three coordinated pieces — artist demos at Superbooth, day-one YouTube reviews from the top five channels, and a dedicated multilingual landing page going live simultaneously.", exJp: "ハードローンチには3つの連携要素が必要です。Superboothでのアーティストデモ、上位5チャンネルからの初日YouTubeレビュー、同時公開される多言語対応の専用LPです。" },
+    { en: "Co-marketing partnership", jp: "共同マーケティングパートナーシップ", exEn: "A co-marketing partnership with Splice could give us access to their four-million-user audience without bearing the full cost of paid acquisition, but we'd give up some margin on the bundled offering.", exJp: "Spliceとの共同マーケティングは、有料獲得の全コストを負担せずに彼らの400万ユーザーにアクセスできますが、バンドル提供で一部のマージンを譲ることになります。" },
+    { en: "White-label", jp: "ホワイトラベル提供", exEn: "Their request to white-label our reverb engine for their hardware product is commercially interesting, but we'd need contractual protection against direct sales channel conflict in our key markets.", exJp: "彼らの依頼で自社のリバーブエンジンをホワイトラベル提供するのは商業的に興味深いですが、主要市場での直接販売チャネル競合に対する契約上の保護が必要です。" },
+    { en: "Vendor lock-in", jp: "ベンダーロックイン", exEn: "Customers are becoming increasingly sensitive to vendor lock-in, so committing publicly to an open preset format would meaningfully reduce purchase friction even if it complicates our internal tooling.", exJp: "顧客はベンダーロックインに対してますます敏感になっており、社内ツールが複雑化するとしてもオープンなプリセット形式をコミットすれば購入時の摩擦を有意に減らせます。" },
+    { en: "Commoditization", jp: "コモディティ化", exEn: "Basic distortion and chorus plugins have effectively hit commoditization — the value is no longer in the algorithm itself but in the GUI workflow, preset curation, and brand context.", exJp: "基本的なディストーションやコーラスのプラグインは事実上コモディティ化に達しており、価値はもはやアルゴリズム自体ではなくGUIワークフロー、プリセットキュレーション、ブランドコンテクストにあります。" },
+    { en: "Royalty split", jp: "ロイヤリティ分配", exEn: "The proposed 70/30 royalty split with the sample-pack artist is generous on our side, but justifiable given they're driving most of the launch marketing through their own social channels.", exJp: "サンプルパックアーティストとの70/30のロイヤリティ分割案は当社側に寛大ですが、ローンチマーケの大半を彼らのSNSで推進していることを考えると正当化できます。" },
+    { en: "Bundle economics", jp: "バンドル経済", exEn: "Bundle economics work in our favor because the marginal cost of including an additional software plugin is essentially zero, while the perceived buyer value jumps by roughly $150.", exJp: "バンドル経済は私たちに有利です。追加ソフトウェアプラグインを含める限界費用は実質ゼロで、買い手が感じる価値は約150ドル跳ね上がるからです。" },
+    { en: "Activation milestone", jp: "アクティベーションマイルストーン", exEn: "Users who hit the 'first track exported' activation milestone within seven days of install show a 4x higher 90-day retention rate than users who never reach that point.", exJp: "インストールから7日以内に「初回トラック書き出し」マイルストーンに到達したユーザーは、到達しないユーザーに対して90日リテンションが4倍高くなります。" },
+    { en: "Power user", jp: "パワーユーザー", exEn: "Our top 5% of power users generate 30% of forum content, 40% of support questions, and almost all of the patches that get shared organically on social platforms.", exJp: "トップ5%のパワーユーザーがフォーラムコンテンツの30%、サポート質問の40%、SNSで自然に共有されるパッチのほぼ全てを生み出しています。" },
+    { en: "Telemetry data", jp: "テレメトリーデータ", exEn: "Anonymized telemetry data suggests the majority of users never touch the FM section, which raises a strategic question of whether to simplify the UI or invest more heavily in onboarding tutorials.", exJp: "匿名化テレメトリーは、大多数のユーザーがFMセクションに一度も触れないことを示唆しており、UIを単純化するかオンボーディングチュートリアルに重く投資するかという戦略的問いを生みます。" },
+    { en: "Opt-in analytics", jp: "オプトイン分析", exEn: "Even with opt-in analytics, we have coverage on roughly 60% of installs, which is enough for directional product decisions but not enough to draw statistically significant A/B conclusions on smaller features.", exJp: "オプトイン分析であっても、インストールの約60%をカバーしており、方向性のあるプロダクト判断には十分ですが、小規模機能で統計的有意なA/B結論を導くには不十分です。" },
+    { en: "Sentiment analysis", jp: "感情分析", exEn: "Running sentiment analysis on the launch-week comments, the noise around CPU usage is significantly louder than the actual incident rate in our support data would suggest.", exJp: "ローンチ週のコメントに感情分析を実行すると、CPU使用率に関するノイズはサポートデータの実際の発生率が示唆するよりかなり大きいです。" },
+    { en: "Press embargo", jp: "プレス禁輸（情報解禁日時）", exEn: "The press embargo lifts at 9 a.m. Eastern on launch day, so every reviewer needs to have hands-on units and a complete asset pack at least two weeks in advance with explicit timing instructions.", exJp: "プレス禁輸はローンチ当日東部時間午前9時に解除されるため、すべてのレビュアーは少なくとも2週間前に実機とアセット一式を入手し、明示的なタイミング指示を受けている必要があります。" },
+    { en: "Influencer seeding", jp: "インフルエンサーシーディング", exEn: "Strategic influencer seeding to 30 mid-tier producers tends to significantly outperform two A-list endorsements when measured by long-tail YouTube traffic and forum mentions over six months.", exJp: "30名のミドルティアプロデューサーへの戦略的インフルエンサーシーディングは、6ヶ月間のロングテールYouTubeトラフィックとフォーラム言及で測ると、A級2名のエンドースを大幅に上回る傾向があります。" },
+    { en: "Earned media", jp: "アーンドメディア／自然露出", exEn: "The artist's gear-tour video went unexpectedly viral on TikTok and drove more earned media coverage in 48 hours than our paid campaign generated over the previous six weeks.", exJp: "そのアーティストの機材ツアー動画はTikTokで予想外にバズり、48時間で過去6週間の有料キャンペーンが生み出したよりも多くのアーンドメディア露出をもたらしました。" },
+    { en: "Backwards compatibility", jp: "後方互換性", exEn: "Breaking backwards compatibility for preset files would let us redesign the engine cleanly for the next decade, but the support cost and forum backlash from existing users would be substantial.", exJp: "プリセットファイルの後方互換性を破ることは次の10年に向けてエンジンをきれいに再設計できますが、既存ユーザーからのサポートコストとフォーラムでの反発はかなりのものになります。" },
+    { en: "Crossgrade eligibility", jp: "クロスグレード資格", exEn: "Defining crossgrade eligibility too broadly risks giving steep discounts to users who would have paid full price anyway, dragging blended ARPU down without meaningfully expanding the addressable customer base.", exJp: "クロスグレード資格を広く定義しすぎると、定価で支払う予定だったユーザーに大幅割引を与えるリスクがあり、対応可能顧客基盤を有意に拡大しないままブレンドARPUを引き下げます。" },
+    { en: "Pre-order campaign", jp: "予約販売キャンペーン", exEn: "A 30-day pre-order campaign with a $50 incentive could meaningfully de-risk inventory planning for the manufacturing run while giving us early demand signal on which configuration sells best.", exJp: "50ドルのインセンティブ付き30日間予約キャンペーンは、製造ロットの在庫計画リスクを有意に軽減しつつ、どの構成が最も売れるかの早期需要シグナルを得られます。" },
+    { en: "Tiered pricing", jp: "段階的価格設定", exEn: "A three-tier structure — Lite at $79, Standard at $149, Pro at $249 — lets us anchor on Pro while making Standard feel like the obvious mid-market choice for the majority of buyers.", exJp: "3層構成（Lite 79ドル、Standard 149ドル、Pro 249ドル）にすれば、Proにアンカリングしつつ、Standardが大多数の購入者にとって明白な中堅市場の選択肢に感じられます。" },
+    { en: "Freemium funnel", jp: "フリーミアムファネル", exEn: "The freemium funnel converts at roughly 4% from free to paid, which is below industry benchmark, suggesting we need either a more compelling upgrade prompt or a richer paid feature set.", exJp: "フリーミアムファネルは無料→有料約4%の転換率で、業界ベンチマークを下回るため、より魅力的なアップグレード訴求かより豊かな有料機能のいずれかが必要です。" },
+    { en: "Up-funnel awareness", jp: "ファネル上流（認知）", exEn: "Up-funnel awareness investments — YouTube pre-roll, artist content, festival presence — don't show up cleanly in attribution but they compound over a 12 to 18 month horizon and shouldn't be cut for short-term ROI.", exJp: "ファネル上流の認知投資（YouTubeプリロール、アーティストコンテンツ、フェス出展）はアトリビューションに綺麗には現れませんが、12〜18ヶ月で複利的に効くため短期ROIのために削るべきではありません。" },
+    { en: "Down-funnel conversion", jp: "ファネル下流（転換）", exEn: "Down-funnel conversion improvements like checkout UX optimization and trial-to-paid email prompts have noticeably shorter payback periods than awareness work, but they also have a structurally lower ceiling.", exJp: "チェックアウトUX最適化やトライアル→有料化メール訴求のようなファネル下流のコンバージョン改善は、認知施策より回収期間が著しく短いですが、構造的に低い天井も持ちます。" },
+    { en: "Retention loop", jp: "リテンションループ", exEn: "The retention loop we want to build is: artist releases a preset pack, users buy and download it, users post tracks made with those presets, the next wave of artists see that engagement and want to collaborate.", exJp: "私たちが構築したいリテンションループは、アーティストがプリセットパックをリリース→ユーザーが購入DL→そのプリセットで作ったトラックを投稿→次世代アーティストがエンゲージを見て協業を望む、という循環です。" },
+    { en: "Gating feature", jp: "ゲーティング機能", exEn: "We could position cloud preset sync as the gating feature for the subscription tier, since it's the one capability power users repeatedly request and that's structurally hard to deliver in a perpetual model.", exJp: "クラウドプリセット同期をサブスクのゲーティング機能として位置付けることができます。それはパワーユーザーが繰り返し要望し、永続ライセンスモデルでは構造的に提供が難しい唯一の機能だからです。" },
+    { en: "Region-locked pricing", jp: "リージョンロック価格", exEn: "Region-locked pricing complicates our resellers' operations, and parallel imports from cheaper regions are visibly eroding margins in mainland Europe and parts of Southeast Asia.", exJp: "リージョンロック価格はリセラーの運用を複雑にし、低価格地域からの並行輸入が欧州大陸と東南アジアの一部で目に見えてマージンを侵食しています。" },
+    { en: "Strategic narrative", jp: "戦略的ナラティブ", exEn: "Our strategic narrative for the next 18 months should center on bridging analog soul with modern workflow — every product decision and every piece of marketing should ladder up to that single story.", exJp: "今後18ヶ月の戦略的ナラティブはアナログの魂と現代のワークフローを橋渡しすることに集中すべきです。あらゆるプロダクト判断とマーケ施策が、その一つのストーリーに収束するよう積み上がるべきです。" },
+    { en: "Bill of materials (BOM)", jp: "部品表", exEn: "If the global chip shortage continues into next year, we may need to redesign the BOM around a more readily available DSP, which would add approximately three months to the next hardware launch timeline.", exJp: "世界的なチップ不足が来年も続く場合、より入手しやすいDSPを軸にBOMを再設計する必要があるかもしれず、それは次のハードウェアローンチのタイムラインに約3ヶ月を加えます。" },
+    { en: "Roadmap slippage", jp: "ロードマップの遅延", exEn: "We've had measurable roadmap slippage on three of the last four firmware releases, which is starting to erode hard-won trust with the hardware reviewer and end-user communities.", exJp: "過去4回のファームウェアリリースのうち3回で測定可能なロードマップ遅延があり、ハードウェアレビュアーとエンドユーザーコミュニティとの間で苦労して築いた信頼を侵食し始めています。" },
+    { en: "Diminishing returns", jp: "収穫逓減", exEn: "Beyond a certain feature count we hit diminishing returns — each additional oscillator type adds engineering cost and QA burden but moves almost no purchase decisions in the consumer research we've run.", exJp: "ある機能数を超えると収穫逓減に達します。追加のオシレータータイプはエンジニアリングコストとQA負荷を増やしますが、消費者調査では購入判断をほとんど動かしません。" },
+    { en: "Channel conflict", jp: "チャネルコンフリクト", exEn: "If we sell direct at a discount during the holiday window, we'll create real channel conflict with the dealer network we've spent a decade building, and recovering that trust costs more than the incremental revenue is worth.", exJp: "ホリデー期間中に直販で割引すると、10年かけて築いたディーラーネットワークと実質的なチャネルコンフリクトを生み出し、その信頼回復のコストは増分収益が見合う以上にかかります。" },
+    { en: "Forward-looking statement", jp: "将来見通し的言明", exEn: "Any pricing commentary we share with the trade press needs to be carefully framed as a forward-looking statement rather than a firm commitment, since manufacturing costs and FX could shift materially before launch.", exJp: "トレードプレスと共有する価格関連コメントは、製造コストや為替が発売前に大きく変動しうるため、確定的なコミットメントではなく将来の見通しとして慎重にフレーミングする必要があります。" }
+  ]
+};
+
+let currentLevel = 'daily';
+const getVocab = () => VOCAB_BY_LEVEL[currentLevel];
+
+// ============================================
+// ROLEPLAY SCENARIOS
+// ============================================
+const SCENARIOS = [
+  // ============================================================
+  // 日常会話シナリオ
+  // ============================================================
+  {
+    id: "self-intro",
+    level: "daily",
+    title: "🤝 はじめての自己紹介",
+    desc: "海外の交流イベントで初対面の人と話す",
+    turns: [
+      {
+        pm: "Hi! I don't think we've met before. What's your name?",
+        pmJp: "こんにちは！はじめてですよね。お名前は何ですか？",
+        hints: ["What's your name?", "Nice to meet you.", "How are you?"],
+        sampleEn: "Hi, nice to meet you! I'm Koh. How are you?",
+        sampleJp: "はじめまして！コウといいます。お元気ですか？"
+      },
+      {
+        pm: "Nice to meet you, Koh. I'm Sarah. Where are you from?",
+        pmJp: "はじめまして、コウさん。サラです。出身はどちらですか？",
+        hints: ["Where are you from?", "Where do you live?", "How about you?"],
+        sampleEn: "I'm from Japan, and I live in Tokyo. How about you?",
+        sampleJp: "日本出身で、東京に住んでいます。あなたはどうですか？"
+      },
+      {
+        pm: "I'm from California. So, Koh, what do you do?",
+        pmJp: "カリフォルニアです。ところで、お仕事は何ですか？",
+        hints: ["What do you do?", "Why are you studying English?", "What's your hobby?"],
+        sampleEn: "I work in marketing for music gear. What about you — what do you do?",
+        sampleJp: "音楽機材のマーケティングをしています。あなたのお仕事は？"
+      },
+      {
+        pm: "Cool, that sounds fun! Have you ever been to California?",
+        pmJp: "面白そう！カリフォルニアに行ったことはありますか？",
+        hints: ["Have you ever been to ___?", "I want to go to ___.", "See you later."],
+        sampleEn: "No, I haven't, but I really want to go someday. Let's keep in touch!",
+        sampleJp: "いいえ、ないんです。でもいつか行きたいです。また連絡しましょう！"
+      }
+    ]
+  },
+  {
+    id: "cafe-order",
+    level: "daily",
+    title: "☕ カフェで注文する",
+    desc: "メニューを見ながら注文・会計まで",
+    turns: [
+      {
+        pm: "Hi, welcome! Are you ready to order?",
+        pmJp: "いらっしゃいませ！ご注文はお決まりですか？",
+        hints: ["What's your favorite dish?", "Could you say that again?"],
+        sampleEn: "Hi! Not quite — what's your favorite dish here?",
+        sampleJp: "こんにちは！まだなんです。ここのおすすめ料理は何ですか？"
+      },
+      {
+        pm: "Our most popular is the avocado toast — it's eight dollars.",
+        pmJp: "一番人気はアボカドトーストで、8ドルです。",
+        hints: ["Please give me this.", "How much is a cup of coffee?"],
+        sampleEn: "Sounds good. Please give me the avocado toast. And how much is a cup of coffee?",
+        sampleJp: "いいですね。アボカドトーストをください。あと、コーヒー1杯はいくらですか？"
+      },
+      {
+        pm: "Coffee is four dollars. Anything else?",
+        pmJp: "コーヒーは4ドルです。他にご注文は？",
+        hints: ["Could I have the bill, please?", "Where's the bathroom?", "Thank you so much."],
+        sampleEn: "No, that's all, thanks. Could I have the bill when I'm done? Oh, and where's the bathroom?",
+        sampleJp: "それで結構です、ありがとう。食べ終わったらお会計をお願いします。あ、それからトイレはどこですか？"
+      }
+    ]
+  },
+  {
+    id: "directions",
+    level: "daily",
+    title: "🚶 道を尋ねる",
+    desc: "目的地までの行き方を聞く",
+    turns: [
+      {
+        pm: "Hey, you look a bit lost. Do you need any help?",
+        pmJp: "ちょっと迷っているように見えますね。お手伝いしましょうか？",
+        hints: ["Excuse me.", "How do I get to ___?", "I want to go to ___."],
+        sampleEn: "Yes, please! Excuse me, how do I get to the station?",
+        sampleJp: "はい、お願いします！すみません、駅まではどう行けばいいですか？"
+      },
+      {
+        pm: "Sure. Go straight for two blocks, then turn left at the bank.",
+        pmJp: "もちろん。2ブロックまっすぐ進んで、銀行で左に曲がってください。",
+        hints: ["Could you say that again?", "I don't understand."],
+        sampleEn: "Sorry, I don't understand. Could you say that again more slowly?",
+        sampleJp: "すみません、分かりません。もう少しゆっくりもう一度言ってもらえますか？"
+      },
+      {
+        pm: "Of course! Go straight... two blocks... then left at the bank. The station is on your right.",
+        pmJp: "もちろん！まっすぐ……2ブロック……銀行で左へ。駅は右側にあります。",
+        hints: ["Thank you so much.", "Have a nice day."],
+        sampleEn: "Got it. Thank you so much for your help. Have a nice day!",
+        sampleJp: "分かりました。本当にありがとうございます。良い1日を！"
+      }
+    ]
+  },
+
+  // ============================================================
+  // 初級シナリオ
+  // ============================================================
+  {
+    id: "intro-call",
+    level: "beginner",
+    title: "👋 はじめての顔合わせ",
+    desc: "新プラグインの基本情報を聞かれる",
+    turns: [
+      {
+        pm: "Hi! Thanks for joining. Quick question — what's the price of the new plugin?",
+        pmJp: "はじめまして！参加ありがとう。簡単な質問ですが、新しいプラグインの価格はいくらですか？",
+        hints: ["Price", "Discount", "Sale"],
+        sampleEn: "Hi! The price is $149. It's on sale this week with a 20% discount.",
+        sampleJp: "こんにちは！価格は149ドルです。今週は20%割引でセール中です。"
+      },
+      {
+        pm: "Got it. Is the software compatible with Mac?",
+        pmJp: "なるほど。ソフトはMacと互換性がありますか？",
+        hints: ["Compatible", "Software", "Download"],
+        sampleEn: "Yes, it's compatible with Mac and Windows. Users can download it from our website.",
+        sampleJp: "はい、MacとWindowsに対応しています。ユーザーは弊社サイトからダウンロードできます。"
+      },
+      {
+        pm: "Sounds good. What's the deadline for the demo video?",
+        pmJp: "いいですね。デモ動画の締め切りはいつですか？",
+        hints: ["Deadline", "Video", "Schedule"],
+        sampleEn: "The deadline is next Friday. Let me check the schedule and get back to you.",
+        sampleJp: "締め切りは来週金曜です。スケジュールを確認してご連絡します。"
+      }
+    ]
+  },
+  {
+    id: "bug-report",
+    level: "beginner",
+    title: "🐞 簡単なバグ報告",
+    desc: "顧客からのバグ報告を共有",
+    turns: [
+      {
+        pm: "Hey, a customer found a bug in the latest update. Can you fix it?",
+        pmJp: "やあ、顧客が最新アップデートでバグを見つけました。修正できますか？",
+        hints: ["Bug", "Fix", "Update"],
+        sampleEn: "Sure. Let me check the bug report. We'll fix it in the next update.",
+        sampleJp: "もちろんです。バグ報告を確認します。次のアップデートで修正します。"
+      },
+      {
+        pm: "Thanks. Can we add a quick tutorial video for new users?",
+        pmJp: "ありがとう。新規ユーザー向けに簡単なチュートリアル動画を追加できますか？",
+        hints: ["Video", "User", "Support"],
+        sampleEn: "Good idea. A short video will help new users. I'll send a draft tomorrow.",
+        sampleJp: "良いアイデアです。短い動画は新規ユーザーの助けになります。明日下書きを送ります。"
+      }
+    ]
+  },
+
+  // ============================================================
+  // 中級シナリオ
+  // ============================================================
+  {
+    id: "launch",
+    level: "intermediate",
+    title: "📦 新製品ローンチ会議",
+    desc: "新シンセのGTMを議論",
+    turns: [
+      {
+        pm: "Hey, thanks for joining. Can you walk me through the go-to-market strategy for the new analog synth? Who's the target persona we're going after?",
+        pmJp: "ありがとう。新しいアナログシンセのGTM戦略を説明してくれる？誰をターゲットペルソナにしているの？",
+        hints: ["Target persona", "Positioning", "Value proposition"],
+        sampleEn: "Sure. Our target persona is a producer in their late 20s already using soft synths but craving hands-on hardware. We're positioning it against the Moog Subsequent, with our value proposition being modern connectivity at a lower price point.",
+        sampleJp: "ターゲットペルソナはソフトシンセを使っているけれどハードウェアの操作感を求めている20代後半のプロデューサーです。Moog Subsequentに対抗するポジショニングで、価値提案は低価格で現代的な接続性を備えていることです。"
+      },
+      {
+        pm: "Got it. What about the form factor and the SKU lineup? Are we doing a desktop version too?",
+        pmJp: "なるほど。フォームファクターとSKU構成はどう？デスクトップ版もやる？",
+        hints: ["Form factor", "SKU", "Bundle"],
+        sampleEn: "Yes — we'll have two SKUs: the keyboard version and a desktop form factor for studio users. We're also considering a bundle SKU with our reverb plugin for the launch promo.",
+        sampleJp: "はい、SKUは2つ用意します。キーボード版とスタジオユーザー向けのデスクトップ筐体です。ローンチプロモ用にリバーブプラグインとのバンドルSKUも検討しています。"
+      },
+      {
+        pm: "Nice. And the roadmap after launch — any plans for a software counterpart?",
+        pmJp: "いいね。ローンチ後のロードマップは？ソフトウェア版の計画はある？",
+        hints: ["Roadmap", "Feature parity", "Workflow"],
+        sampleEn: "On the roadmap, we're planning a VST companion in Q4 with feature parity to the hardware, so users can recall patches in their DAW workflow.",
+        sampleJp: "ロードマップでは、Q4にハードウェアと機能同等のVST版をリリース予定です。これによりDAWのワークフロー内でパッチを呼び出せます。"
+      }
+    ]
+  },
+  {
+    id: "feedback",
+    level: "intermediate",
+    title: "🐛 ユーザーフィードバック共有",
+    desc: "ベータテストの結果を報告",
+    turns: [
+      {
+        pm: "How did the closed beta go? Any major pain points the testers flagged?",
+        pmJp: "クローズドベータはどうだった？テスターから指摘された大きなペインポイントは？",
+        hints: ["Beta tester", "Pain point", "Latency"],
+        sampleEn: "Overall positive. Our 50 beta testers loved the sound, but the main pain point was latency on Windows ASIO drivers — about 12ms round-trip, which is too high for live use.",
+        sampleJp: "全体的に好評です。50名のベータテスターはサウンドを気に入りましたが、主なペインポイントはWindows ASIOドライバでのレイテンシーで、往復約12msとライブ使用には高すぎます。"
+      },
+      {
+        pm: "That's significant. Anything on the onboarding side?",
+        pmJp: "それは深刻だね。オンボーディング面では？",
+        hints: ["Onboarding", "Preset", "Use case"],
+        sampleEn: "Yes — the onboarding flow confused first-time users. They couldn't find the factory presets matching their use case. We're adding a guided category browser.",
+        sampleJp: "はい、オンボーディングフローで初めてのユーザーが混乱しました。自分のユースケースに合うファクトリープリセットを見つけられなかったのです。ガイド付きカテゴリブラウザを追加します。"
+      }
+    ]
+  },
+  {
+    id: "pricing",
+    level: "intermediate",
+    title: "💰 価格戦略の議論",
+    desc: "ライセンスモデルと優待プラン",
+    turns: [
+      {
+        pm: "We need to finalize pricing. Are we sticking with perpetual licenses or moving to subscription?",
+        pmJp: "価格を確定する必要がある。永続ライセンスを維持する？サブスクに移行する？",
+        hints: ["Perpetual license vs. subscription", "Crossgrade", "Positioning"],
+        sampleEn: "I'd recommend keeping a perpetual license as the primary option — our positioning is premium one-time purchase. But we can offer a crossgrade discount for existing customers of competing products.",
+        sampleJp: "メインは永続ライセンスを維持することをお勧めします。プレミアムな買い切りというポジショニングです。ただし、競合製品の既存ユーザー向けにクロスグレード割引は提供できます。"
+      },
+      {
+        pm: "Makes sense. How about promotion — anything tied to trade shows?",
+        pmJp: "なるほど。プロモーションは？展示会に絡めた施策は？",
+        hints: ["Trade show (NAMM / Superbooth)", "Bundle", "Endorser / artist relations"],
+        sampleEn: "We're planning a NAMM launch bundle and inviting three endorser artists to demo the unit at our booth. Artist relations is already in touch with their management.",
+        sampleJp: "NAMMでローンチバンドルを企画しており、3名のエンドーサーアーティストをブースでのデモに招待します。アーティストリレーションが既に彼らのマネジメントと連絡を取っています。"
+      }
+    ]
+  },
+
+  // ============================================================
+  // 上級シナリオ
+  // ============================================================
+  {
+    id: "strategy",
+    level: "advanced",
+    title: "📊 戦略会議: 価格・差別化・ナラティブ",
+    desc: "コホート分析、カニバリ、戦略的ナラティブの議論",
+    turns: [
+      {
+        pm: "Looking at the cohort data from Q3, holiday-acquired users are churning roughly 18% faster than organic signups within their first 90 days. How should we adjust our acquisition strategy going into next year?",
+        pmJp: "Q3のコホートデータを見ると、ホリデーで獲得したユーザーは最初の90日で有機登録者より約18%早く解約しています。来年に向けて獲得戦略をどう調整すべきでしょうか？",
+        hints: ["Cohort analysis", "Customer acquisition cost (CAC)", "Lifetime value (LTV)", "Influencer seeding"],
+        sampleEn: "Cohort analysis suggests our discount-driven acquisition is dragging LTV down across the board. I'd recommend reallocating roughly 30% of the holiday promo budget toward influencer seeding to mid-tier producers — historically that channel delivers lower CAC and significantly higher 90-day retention.",
+        sampleJp: "コホート分析は値引き主導の獲得が全体のLTVを引き下げていることを示唆しています。ホリデー販促予算の約30%をミドルティアプロデューサーへのインフルエンサーシーディングに振り向けることを提案します。実績的にCACが低く、90日リテンションも大幅に高いチャネルです。"
+      },
+      {
+        pm: "Makes sense. On the new flagship synth — are we comfortable with the cannibalization risk for the existing Mk I line, especially with the Mk II launch only six months out?",
+        pmJp: "なるほど。新フラッグシップシンセについて、特にMk IIローンチがわずか6ヶ月後に控える中、既存Mk Iラインの食い合いリスクは許容範囲ですか？",
+        hints: ["Cannibalization", "Halo effect", "Positioning", "Brand equity"],
+        sampleEn: "Some cannibalization is inevitable, but historical data shows our flagship launches consistently create a measurable halo effect — we typically see a 20-30% lift on legacy SKUs in the eight weeks following the headline release, which more than offsets the cannibalization while reinforcing brand equity in the prosumer segment.",
+        sampleJp: "ある程度の食い合いは避けられませんが、過去データは当社のフラッグシップローンチが一貫して測定可能なハロー効果を生むことを示しています。通常、目玉リリース後の8週間で旧SKUに20〜30%の押し上げを見せ、これは食い合いを十分相殺しつつプロシューマー層でのブランド資産を強化します。"
+      },
+      {
+        pm: "Good. And what's the strategic narrative we want reviewers and the trade press to walk away with at Superbooth?",
+        pmJp: "良いですね。Superboothでレビュアーやトレードプレスに持ち帰ってほしい戦略的ナラティブは？",
+        hints: ["Strategic narrative", "Differentiator", "Press embargo", "Earned media"],
+        sampleEn: "The narrative should consistently bridge analog soul with modern workflow — that's our key differentiator and reinforces five years of brand equity. We'll coordinate the press embargo to lift simultaneously with three flagship YouTube reviews, which should maximize earned media in the first 48 hours after the show.",
+        sampleJp: "ナラティブはアナログの魂と現代のワークフローを橋渡しすることに一貫させるべきです。これが主要な差別化要因であり、5年分のブランド資産を強化します。プレス禁輸を3つのフラッグシップYouTubeレビューと同時解除するよう調整し、ショー後48時間のアーンドメディアを最大化します。"
+      }
+    ]
+  },
+  {
+    id: "pricing-strategy",
+    level: "advanced",
+    title: "💎 高度な価格設計",
+    desc: "アンカリング、価格弾力性、フリーミアム",
+    turns: [
+      {
+        pm: "We're finalizing pricing for the new sampler lineup. The team is debating whether to go with three tiers or stick with a single SKU. What's your read?",
+        pmJp: "新サンプラーラインの価格を最終化中です。3層にするか単一SKUで行くかチームで議論しています。あなたの見立ては？",
+        hints: ["Tiered pricing", "Anchoring", "Pricing elasticity"],
+        sampleEn: "Pre-launch survey data shows pricing elasticity flattens above $349, which strongly supports a tiered approach. A three-tier structure — Lite at $79, Standard at $149, Pro at $249 — lets us anchor on Pro while making Standard the obvious mid-market choice for the majority of buyers.",
+        sampleJp: "ローンチ前アンケートデータは349ドル超で価格弾力性が鈍化することを示しており、これは階層型アプローチを強く支持します。3層構成（Lite 79ドル、Standard 149ドル、Pro 249ドル）にすれば、Proにアンカリングしつつ大多数の購入者にとってStandardが明白な中堅市場の選択肢になります。"
+      },
+      {
+        pm: "What about a freemium funnel — should we offer a free tier to drive top-of-funnel awareness?",
+        pmJp: "フリーミアムファネルはどうですか？認知拡大のために無料層を提供すべきでしょうか？",
+        hints: ["Freemium funnel", "Up-funnel awareness", "Gating feature", "Conversion"],
+        sampleEn: "A freemium tier could work, but only if we identify the right gating feature. Industry benchmarks show free-to-paid conversion around 4%, so we'd need cloud preset sync or similar to be paid-only — otherwise we risk cannibalizing the entry SKU without meaningfully expanding up-funnel awareness.",
+        sampleJp: "フリーミアム層はうまくいく可能性がありますが、適切なゲーティング機能を特定できる場合のみです。業界ベンチマークは無料→有料転換率を約4%と示しているため、クラウドプリセット同期などを有料限定にする必要があります。さもなくばファネル上流の認知を有意に拡大しないままエントリーSKUを食い合うリスクがあります。"
+      }
+    ]
+  }
+];
+
+// ============================================
+// UTIL: Speak using Web Speech API (Native US English, slower rate)
+// ============================================
+let cachedVoice = null;
+let voicesReady = false;
+
+function pickBestUSVoice() {
+  const voices = speechSynthesis.getVoices();
+  if (!voices.length) return null;
+
+  // Priority order: high-quality native US English voices
+  // 1. Google US English (Chrome - very natural)
+  // 2. Microsoft Natural voices (Windows 11 - Aria, Jenny, Guy, Davis)
+  // 3. Microsoft online voices
+  // 4. Apple Samantha / Alex (macOS - natural)
+  // 5. Any en-US voice
+  const preferred = [
+    /google us english/i,
+    /microsoft (aria|jenny|guy|davis|ana|christopher|eric|michelle|roger|steffan).*online.*natural/i,
+    /microsoft (aria|jenny|guy|davis|ana|christopher).*natural/i,
+    /microsoft (aria|jenny|guy|davis).*english.*united states/i,
+    /samantha/i,
+    /alex/i,
+    /microsoft zira/i,
+    /microsoft david/i
+  ];
+
+  for (const pattern of preferred) {
+    const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-us') && pattern.test(v.name));
+    if (match) return match;
+  }
+  // Fallback: any en-US voice
+  const usVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-us'));
+  if (usVoice) return usVoice;
+  // Last resort: any en-* voice
+  return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) || null;
+}
+
+function ensureVoiceReady() {
+  return new Promise(resolve => {
+    if (voicesReady && cachedVoice) return resolve(cachedVoice);
+    const tryPick = () => {
+      cachedVoice = pickBestUSVoice();
+      if (cachedVoice) {
+        voicesReady = true;
+        resolve(cachedVoice);
+        return true;
+      }
+      return false;
+    };
+    if (tryPick()) return;
+    speechSynthesis.onvoiceschanged = () => { tryPick(); };
+    // Some browsers need a kick
+    setTimeout(() => { if (!voicesReady) tryPick() || resolve(null); }, 300);
+  });
+}
+// Warm up voices on load
+if ('speechSynthesis' in window) {
+  ensureVoiceReady();
+}
+
+let currentRate = 0.85; // default: Medium
+async function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  const voice = await ensureVoiceReady();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = currentRate;
+  u.pitch = 1.0;
+  if (voice) u.voice = voice;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+// Rate selector wiring
+document.querySelectorAll('.rate-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.rate-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    currentRate = parseFloat(b.dataset.rate);
+  });
+});
+
+// Level selector wiring — switches between beginner / intermediate / advanced vocabularies
+function updateLevelCount() {
+  const n = getVocab().length;
+  const scenarioCount = SCENARIOS.filter(s => s.level === currentLevel).length;
+  const labelMap = { daily: '日常会話', beginner: '初級', intermediate: '中級', advanced: '上級' };
+  document.getElementById('level-count').textContent =
+    `${labelMap[currentLevel]}: ${n}フレーズ / ${scenarioCount}シナリオ`;
+}
+document.querySelectorAll('.level-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    if (b.classList.contains('active')) return;
+    document.querySelectorAll('.level-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    currentLevel = b.dataset.level;
+    // Re-render everything that depends on the vocabulary
+    renderVocab();
+    resetFlashForLevel();
+    // Reset roleplay back to scenario picker for this level
+    if (typeof rpArea !== 'undefined' && rpArea) {
+      rpArea.style.display = 'none';
+      picker.style.display = 'grid';
+      currentScenario = null;
+    }
+    renderScenarios();
+    updateLevelCount();
+  });
+});
+// Initial count after first render
+updateLevelCount();
+
+// Manual mic release (turns off the tab's mic indicator).
+// The next Practice click will re-prompt if the origin doesn't persist permissions.
+const releaseMicBtn = document.getElementById('release-mic-btn');
+if (releaseMicBtn) {
+  releaseMicBtn.addEventListener('click', () => {
+    const released = releaseMicStream();
+    releaseMicBtn.textContent = released ? '✅ 解放しました' : '🔇 マイク未取得';
+    setTimeout(() => { releaseMicBtn.textContent = '🔇 マイク解放'; }, 1500);
+  });
+}
+
+// ============================================
+// CACHE MANAGEMENT UI
+// ============================================
+async function updateCacheStats() {
+  const el = document.getElementById('cache-stats');
+  if (!el) return;
+  if (!('indexedDB' in window)) {
+    el.textContent = '💾 録音キャッシュ: 非対応ブラウザ';
+    return;
+  }
+  const { count, bytes } = await recStats();
+  const mb = bytes / (1024 * 1024);
+  const sizeStr = mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  el.textContent = count > 0
+    ? `💾 録音キャッシュ: ${count}フレーズ保存済み（約 ${sizeStr}）`
+    : '💾 録音キャッシュ: まだありません（🎤Practiceで自動保存）';
+}
+
+const refreshCacheBtn = document.getElementById('refresh-cache-btn');
+if (refreshCacheBtn) {
+  refreshCacheBtn.addEventListener('click', () => {
+    updateCacheStats();
+    decorateCacheIndicators();
+  });
+}
+const clearCacheBtn = document.getElementById('clear-cache-btn');
+if (clearCacheBtn) {
+  clearCacheBtn.addEventListener('click', async () => {
+    if (!confirm('保存した録音をすべて削除します。よろしいですか？')) return;
+    await recClear();
+    await updateCacheStats();
+    decorateCacheIndicators();
+    if (typeof renderFlash === 'function') renderFlash();
+    clearCacheBtn.textContent = '✅ 消去しました';
+    setTimeout(() => { clearCacheBtn.textContent = '🗑 全消去'; }, 1500);
+  });
+}
+// Initial cache stats on load
+updateCacheStats();
+
+// Show the iOS notice banner when running on iPhone/iPad
+if (IS_IOS) {
+  const note = document.getElementById('ios-note');
+  if (note) note.style.display = 'block';
+}
+
+// ============================================
+// SPEECH RECOGNITION (pronunciation grading)
+// ============================================
+const SpeechRecog = window.SpeechRecognition || window.webkitSpeechRecognition;
+let activeRecognition = null;
+
+// Choose a MediaRecorder mime type the current browser supports.
+// iOS Safari only supports audio/mp4, so it must be in the fallback chain.
+function pickRecorderMime() {
+  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+  if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) return 'audio/webm;codecs=opus';
+  if (MediaRecorder.isTypeSupported('audio/webm')) return 'audio/webm';
+  if (MediaRecorder.isTypeSupported('audio/mp4')) return 'audio/mp4';
+  return '';
+}
+
+// Persistent mic stream so Chrome only prompts once per page load
+// (even on file:// origins where permissions don't persist between calls)
+let cachedMediaStream = null;
+async function getMicStream() {
+  // Reuse if still live
+  if (cachedMediaStream
+      && cachedMediaStream.active
+      && cachedMediaStream.getAudioTracks().some(t => t.readyState === 'live')) {
+    // Re-enable tracks in case they were muted
+    cachedMediaStream.getAudioTracks().forEach(t => { t.enabled = true; });
+    return cachedMediaStream;
+  }
+  // Clean up any stale stream
+  if (cachedMediaStream) {
+    cachedMediaStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
+    cachedMediaStream = null;
+  }
+  cachedMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  return cachedMediaStream;
+}
+
+// Manually release the cached mic stream (turns off the tab's mic indicator).
+// Wired to a button rendered next to the rate control.
+function releaseMicStream() {
+  if (cachedMediaStream) {
+    cachedMediaStream.getTracks().forEach(t => { try { t.stop(); } catch(e){} });
+    cachedMediaStream = null;
+    return true;
+  }
+  return false;
+}
+
+async function listen() {
+  if (!SpeechRecog) throw new Error('not-supported');
+
+  // Start audio capture in parallel via MediaRecorder so we can replay it later.
+  // Reuses the cached stream so getUserMedia is called at most once per page load.
+  let mediaStream = null;
+  let mediaRecorder = null;
+  const audioChunks = [];
+  try {
+    mediaStream = await getMicStream();
+    const mime = pickRecorderMime();
+    mediaRecorder = new MediaRecorder(mediaStream, mime ? { mimeType: mime } : undefined);
+    mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.start();
+  } catch (e) {
+    // No mic capture → speech recognition may still work in some setups; continue without replay
+    mediaRecorder = null;
+  }
+
+  // Important: do NOT stop the mediaStream tracks here — we keep them alive
+  // for the next call so Chrome doesn't re-prompt for permission.
+  const finishRecording = () => new Promise((res) => {
+    if (!mediaRecorder || mediaRecorder.state === 'inactive') return res(null);
+    mediaRecorder.onstop = () => {
+      if (audioChunks.length === 0) return res(null);
+      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      res({ blob, url: URL.createObjectURL(blob) });
+    };
+    try { mediaRecorder.stop(); } catch (e) { res(null); }
+  });
+
+  return new Promise((resolve, reject) => {
+    if (activeRecognition) { try { activeRecognition.abort(); } catch(e){} activeRecognition = null; }
+    const r = new SpeechRecog();
+    r.lang = 'en-US';
+    r.continuous = false;
+    r.interimResults = false;
+    r.maxAlternatives = 3;
+    let result = null;
+    let errored = false;
+
+    r.onresult = (e) => {
+      const alts = [];
+      for (let i = 0; i < e.results[0].length; i++) alts.push(e.results[0][i].transcript);
+      result = alts;
+    };
+    r.onerror = async (e) => {
+      errored = true;
+      await finishRecording(); // cleanup mic stream
+      reject(new Error(e.error || 'unknown'));
+    };
+    r.onend = async () => {
+      activeRecognition = null;
+      if (errored) return;
+      const audio = await finishRecording();
+      if (result) resolve({ alts: result, audio });
+      else reject(new Error('no-speech'));
+    };
+    activeRecognition = r;
+    try { r.start(); }
+    catch (err) {
+      activeRecognition = null;
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') { try { mediaRecorder.stop(); } catch(e){} }
+      // Keep cachedMediaStream alive — releasing it would force a fresh permission prompt next time
+      reject(err);
+    }
+  });
+}
+
+// Record-only capture (NO speech recognition). Used on iOS where the
+// SpeechRecognition API is unavailable. Returns a controller:
+//   .ready  → resolves when recording has actually started (or throws if mic denied)
+//   .done   → resolves with { blob, url } (or null) once .stop() is called
+//   .stop() → stops recording and finalizes .done
+function startRecordOnly() {
+  const audioChunks = [];
+  let mediaRecorder = null;
+  let stopResolve = null;
+  const done = new Promise((resolve) => { stopResolve = resolve; });
+
+  const ready = (async () => {
+    const stream = await getMicStream();
+    const mime = pickRecorderMime();
+    mediaRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      if (audioChunks.length === 0) { stopResolve(null); return; }
+      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/mp4' });
+      stopResolve({ blob, url: URL.createObjectURL(blob) });
+    };
+    mediaRecorder.start();
+  })();
+
+  return {
+    ready,
+    done,
+    stop: async () => {
+      try { await ready; } catch (e) { stopResolve(null); return; }
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        try { mediaRecorder.stop(); } catch (e) { stopResolve(null); }
+      } else {
+        stopResolve(null);
+      }
+    }
+  };
+}
+
+function normalize(s) {
+  return s.toLowerCase()
+    .replace(/[^a-z0-9\s']/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Word-level alignment via Levenshtein DP, returns ops + similarity %
+function wordDiff(target, spoken) {
+  const t = normalize(target).split(/\s+/).filter(Boolean);
+  const s = normalize(spoken).split(/\s+/).filter(Boolean);
+  const m = t.length, n = s.length;
+  const dp = Array.from({length: m+1}, () => new Array(n+1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = t[i-1] === s[j-1]
+        ? dp[i-1][j-1]
+        : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+    }
+  }
+  const ops = [];
+  let i = m, j = n;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && t[i-1] === s[j-1]) {
+      ops.unshift({type:'match', word: t[i-1]}); i--; j--;
+    } else if (i > 0 && j > 0 && dp[i][j] === dp[i-1][j-1] + 1) {
+      ops.unshift({type:'sub', target: t[i-1], spoken: s[j-1]}); i--; j--;
+    } else if (i > 0 && dp[i][j] === dp[i-1][j] + 1) {
+      ops.unshift({type:'del', word: t[i-1]}); i--;
+    } else {
+      ops.unshift({type:'ins', word: s[j-1]}); j--;
+    }
+  }
+  const matches = ops.filter(o => o.type === 'match').length;
+  const maxLen = Math.max(m, n) || 1;
+  return { ops, similarity: Math.round((matches / maxLen) * 100), targetWords: m, spokenWords: n };
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderDiff(diff) {
+  return diff.ops.map(o => {
+    if (o.type === 'match') return `<span class="diff-match">${escapeHtml(o.word)}</span>`;
+    if (o.type === 'sub')   return `<span class="diff-sub" title="あなた: ${escapeHtml(o.spoken)}">${escapeHtml(o.target)}</span>`;
+    if (o.type === 'del')   return `<span class="diff-del" title="抜けています">${escapeHtml(o.word)}</span>`;
+    if (o.type === 'ins')   return `<span class="diff-ins" title="余分な単語">${escapeHtml(o.word)}</span>`;
+  }).join(' ');
+}
+
+function tierFor(score) {
+  if (score >= 90) return ['excellent', 'Excellent! 🎉'];
+  if (score >= 70) return ['good', 'Good 👍'];
+  if (score >= 50) return ['fair', 'Keep practicing 💪'];
+  return ['poor', 'Try again 🔁'];
+}
+
+// ============================================
+// AUDIO CACHE (IndexedDB) — persists the USER'S OWN recordings across
+// page reloads so they can replay past attempts and track progress.
+// (Browser TTS output cannot be captured to a Blob, so only the user's
+//  recorded audio is cached. The model voice is generated live each time
+//  but its voice selection is cached in memory — see ensureVoiceReady.)
+// ============================================
+const REC_DB_NAME = 'MusicMarketerTrainer';
+const REC_STORE = 'recordings';
+let _recDbPromise = null;
+
+function recDB() {
+  if (_recDbPromise) return _recDbPromise;
+  _recDbPromise = new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) { reject(new Error('no-indexeddb')); return; }
+    const req = indexedDB.open(REC_DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(REC_STORE)) {
+        db.createObjectStore(REC_STORE, { keyPath: 'key' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return _recDbPromise;
+}
+
+function recKey(text) {
+  return (text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+async function recGet(text) {
+  try {
+    const db = await recDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(REC_STORE, 'readonly');
+      const req = tx.objectStore(REC_STORE).get(recKey(text));
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) { return null; }
+}
+
+// Save an attempt. Keeps the BEST (highest score) and the LATEST recording,
+// plus a lightweight score history for progress tracking.
+async function recSaveAttempt(text, level, blob, score, transcript) {
+  if (!blob) return null;
+  try {
+    const db = await recDB();
+    const key = recKey(text);
+    const existing = await recGet(text);
+    const now = Date.now();
+    const attempt = { blob, score, transcript, at: now };
+    let record;
+    if (existing) {
+      const best = (existing.best && existing.best.score >= score) ? existing.best : attempt;
+      const history = (existing.history || []).concat([{ score, at: now }]).slice(-20);
+      record = { key, text, level, best, latest: attempt, count: (existing.count || 0) + 1, history };
+    } else {
+      record = { key, text, level, best: attempt, latest: attempt, count: 1, history: [{ score, at: now }] };
+    }
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(REC_STORE, 'readwrite');
+      tx.objectStore(REC_STORE).put(record);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    return record;
+  } catch (e) { return null; }
+}
+
+async function recGetAll() {
+  try {
+    const db = await recDB();
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction(REC_STORE, 'readonly');
+      const req = tx.objectStore(REC_STORE).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) { return []; }
+}
+
+async function recClear() {
+  try {
+    const db = await recDB();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(REC_STORE, 'readwrite');
+      tx.objectStore(REC_STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    return true;
+  } catch (e) { return false; }
+}
+
+async function recStats() {
+  const all = await recGetAll();
+  let bytes = 0;
+  for (const r of all) {
+    if (r.best && r.best.blob) bytes += r.best.blob.size || 0;
+    if (r.latest && r.latest.blob && r.latest !== r.best) bytes += r.latest.blob.size || 0;
+  }
+  return { count: all.length, bytes };
+}
+
+// Play a Blob once, cleaning up its object URL when finished.
+function playBlob(blob) {
+  if (!blob) return null;
+  speechSynthesis.cancel();
+  const url = URL.createObjectURL(blob);
+  const a = new Audio(url);
+  a.onended = () => { try { URL.revokeObjectURL(url); } catch(e){} };
+  a.play().catch(() => {});
+  return a;
+}
+
+function clearRecordedAudio(resultEl) {
+  if (resultEl._audioUrl) {
+    try { URL.revokeObjectURL(resultEl._audioUrl); } catch(e){}
+    resultEl._audioUrl = null;
+  }
+  if (resultEl._audioEl) {
+    try { resultEl._audioEl.pause(); } catch(e){}
+    resultEl._audioEl = null;
+  }
+}
+
+// iOS / record-and-compare fallback (no auto-scoring).
+// Toggle behavior: first tap starts recording, second tap stops & saves.
+async function practiceRecordOnly(target, btnEl, resultEl) {
+  // Second tap → stop the in-progress recording
+  if (btnEl._recCtrl) {
+    const c = btnEl._recCtrl;
+    btnEl._recCtrl = null;
+    c.stop();
+    return;
+  }
+  if (!navigator.mediaDevices || typeof MediaRecorder === 'undefined') {
+    resultEl.classList.add('shown');
+    resultEl.innerHTML = '<div style="color:#f87171;">⚠️ このブラウザは録音に対応していません。</div>';
+    return;
+  }
+  speechSynthesis.cancel();
+  clearRecordedAudio(resultEl);
+  const originalLabel = btnEl.dataset.label || btnEl.textContent;
+  btnEl.dataset.label = originalLabel;
+  resultEl.classList.add('shown');
+  resultEl.innerHTML = '<div style="color:var(--muted);">🎙 録音中… もう一度ボタンを押すと停止します</div>';
+
+  let ctrl;
+  try {
+    ctrl = startRecordOnly();
+    btnEl._recCtrl = ctrl;
+    await ctrl.ready;   // throws if mic blocked
+    btnEl.classList.add('listening');
+    btnEl.textContent = '⏹ 停止';
+  } catch (err) {
+    btnEl._recCtrl = null;
+    btnEl.classList.remove('listening');
+    btnEl.textContent = originalLabel;
+    resultEl.innerHTML = '<div style="color:#f87171;">⚠️ マイクを利用できません。HTTPSで開いているか、マイク許可をご確認ください。</div>';
+    return;
+  }
+
+  const audio = await ctrl.done;
+  btnEl.classList.remove('listening');
+  btnEl.textContent = originalLabel;
+
+  if (!audio || !audio.blob) {
+    resultEl.innerHTML = '<div style="color:#f87171;">録音できませんでした。もう一度お試しください。</div>';
+    return;
+  }
+
+  resultEl._audioUrl = audio.url;
+  resultEl._audioEl = new Audio(audio.url);
+
+  // Save to cache with no score (iOS cannot auto-grade)
+  const savedRecord = await recSaveAttempt(target, currentLevel, audio.blob, null, '');
+  updateCacheStats();
+  if (typeof decorateCacheIndicators === 'function') decorateCacheIndicators();
+
+  resultEl.innerHTML = `
+    <div>
+      <span class="score-badge" style="background:#64748b;">録音完了 🎧</span>
+      <span style="color:var(--muted);font-size:11px;">target: "${escapeHtml(target)}"</span>
+      ${savedRecord ? `<span style="color:var(--accent2);font-size:11px;margin-left:6px;">💾 保存しました（${savedRecord.count}回目）</span>` : ''}
+    </div>
+    <div style="margin-top:8px;color:var(--muted);font-size:12px;">
+      iOSでは自動採点が使えません。お手本と聴き比べて、近づけてみましょう。
+    </div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="speak-btn replay-btn">▶ あなたの音声を再生</button>
+      <button class="speak-btn replay-target-btn">🔊 お手本を再生</button>
+      <button class="speak-btn replay-ab-btn">🔁 お手本→自分 連続再生</button>
+    </div>
+  `;
+  resultEl.querySelector('.replay-btn').addEventListener('click', () => {
+    speechSynthesis.cancel();
+    try { resultEl._audioEl.currentTime = 0; resultEl._audioEl.play(); } catch(e){}
+  });
+  resultEl.querySelector('.replay-target-btn').addEventListener('click', () => {
+    if (resultEl._audioEl) { try { resultEl._audioEl.pause(); } catch(e){} }
+    speak(target);
+  });
+  resultEl.querySelector('.replay-ab-btn').addEventListener('click', async () => {
+    speechSynthesis.cancel();
+    if (resultEl._audioEl) { try { resultEl._audioEl.pause(); } catch(e){} }
+    await ensureVoiceReady();
+    await new Promise((resolve) => {
+      const u = new SpeechSynthesisUtterance(target);
+      u.lang = 'en-US'; u.rate = currentRate; if (cachedVoice) u.voice = cachedVoice;
+      u.onend = resolve; u.onerror = resolve;
+      speechSynthesis.speak(u);
+    });
+    await new Promise(r => setTimeout(r, 250));
+    if (resultEl._audioEl) { try { resultEl._audioEl.currentTime = 0; await resultEl._audioEl.play(); } catch(e){} }
+  });
+}
+
+async function practicePronunciation(target, btnEl, resultEl) {
+  // No SpeechRecognition (iOS / Firefox) → fall back to record-and-compare
+  if (!SpeechRecog) {
+    return practiceRecordOnly(target, btnEl, resultEl);
+  }
+  speechSynthesis.cancel();
+  clearRecordedAudio(resultEl);
+  const originalLabel = btnEl.dataset.label || btnEl.textContent;
+  btnEl.dataset.label = originalLabel;
+  btnEl.classList.add('listening');
+  btnEl.textContent = '🎤 Listening...';
+  resultEl.classList.add('shown');
+  resultEl.innerHTML = '<div style="color:var(--muted);">🎙 話してください...（無音で自動停止）</div>';
+  try {
+    const { alts, audio } = await listen();
+    const spoken = alts[0];
+    const diff = wordDiff(target, spoken);
+    const [tier, label] = tierFor(diff.similarity);
+
+    if (audio) {
+      resultEl._audioUrl = audio.url;
+      resultEl._audioEl = new Audio(audio.url);
+    }
+
+    // Persist this attempt to the IndexedDB cache (best + latest + history)
+    let savedRecord = null;
+    if (audio && audio.blob) {
+      savedRecord = await recSaveAttempt(target, currentLevel, audio.blob, diff.similarity, spoken);
+      updateCacheStats();
+      if (typeof decorateCacheIndicators === 'function') decorateCacheIndicators();
+    }
+    // Is there a saved personal best that beats this attempt?
+    const hasBetterBest = savedRecord && savedRecord.best
+      && savedRecord.best.score != null
+      && savedRecord.best.score > diff.similarity
+      && savedRecord.best !== savedRecord.latest;
+
+    resultEl.innerHTML = `
+      <div>
+        <span class="score-badge ${tier}">${diff.similarity}% ${label}</span>
+        <span style="color:var(--muted);font-size:11px;">target: "${escapeHtml(target)}"</span>
+        ${savedRecord ? `<span style="color:var(--accent2);font-size:11px;margin-left:6px;">💾 保存済み (${savedRecord.count}回目${(savedRecord.best && savedRecord.best.score != null) ? ` / 自己ベスト ${savedRecord.best.score}%` : ''})</span>` : ''}
+      </div>
+      <div class="diff-line">${renderDiff(diff)}</div>
+      <div class="you-said">
+        <strong>You said:</strong> "${escapeHtml(spoken)}"
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${audio
+            ? `<button class="speak-btn replay-btn">▶ あなたの音声を再生</button>`
+            : `<span style="color:#f87171;font-size:11px;">⚠️ 録音は取得できませんでした</span>`}
+          ${hasBetterBest ? `<button class="speak-btn replay-best-btn">🏆 自己ベスト再生 (${savedRecord.best.score}%)</button>` : ''}
+          <button class="speak-btn replay-target-btn">🔊 お手本を再生</button>
+          ${audio ? `<button class="speak-btn replay-ab-btn">🔁 お手本→自分 連続再生</button>` : ''}
+        </div>
+      </div>
+      <div class="diff-legend">
+        <span style="color:#4ade80;">●</span> 一致
+        <span style="color:#fb923c;">●</span> 別語に置換
+        <span style="color:#f87171;">●</span> 抜け
+        <span style="color:#60a5fa;">●</span> 余分
+        ${alts.length > 1 ? `<br><span style="opacity:0.7;">他の候補: ${alts.slice(1).map(a => `"${escapeHtml(a)}"`).join(', ')}</span>` : ''}
+      </div>
+    `;
+
+    const replayBestBtn = resultEl.querySelector('.replay-best-btn');
+    if (replayBestBtn && hasBetterBest) {
+      replayBestBtn.addEventListener('click', () => {
+        if (resultEl._audioEl) { try { resultEl._audioEl.pause(); } catch(e){} }
+        playBlob(savedRecord.best.blob);
+      });
+    }
+
+    const replayBtn = resultEl.querySelector('.replay-btn');
+    if (replayBtn && resultEl._audioEl) {
+      replayBtn.addEventListener('click', () => {
+        speechSynthesis.cancel();
+        try { resultEl._audioEl.currentTime = 0; resultEl._audioEl.play(); } catch(e){}
+      });
+    }
+    const replayTargetBtn = resultEl.querySelector('.replay-target-btn');
+    if (replayTargetBtn) {
+      replayTargetBtn.addEventListener('click', () => {
+        if (resultEl._audioEl) { try { resultEl._audioEl.pause(); } catch(e){} }
+        speak(target);
+      });
+    }
+    const abBtn = resultEl.querySelector('.replay-ab-btn');
+    if (abBtn) {
+      abBtn.addEventListener('click', async () => {
+        speechSynthesis.cancel();
+        if (resultEl._audioEl) { try { resultEl._audioEl.pause(); } catch(e){} }
+        // Play model (TTS) first, then user's recording
+        await ensureVoiceReady();
+        await new Promise((resolve) => {
+          const u = new SpeechSynthesisUtterance(target);
+          u.lang = 'en-US';
+          u.rate = currentRate;
+          if (cachedVoice) u.voice = cachedVoice;
+          u.onend = resolve;
+          u.onerror = resolve;
+          speechSynthesis.speak(u);
+        });
+        // Brief gap so the two clips don't run into each other
+        await new Promise(r => setTimeout(r, 250));
+        if (resultEl._audioEl) {
+          try { resultEl._audioEl.currentTime = 0; await resultEl._audioEl.play(); } catch(e){}
+        }
+      });
+    }
+  } catch (err) {
+    const msg = err.message === 'no-speech'    ? '音声が検出されませんでした。もう一度お試しください。'
+              : err.message === 'not-allowed'  ? '⚠️ マイクのアクセスが許可されていません。ブラウザの設定をご確認ください。'
+              : err.message === 'not-supported'? '⚠️ このブラウザは音声認識に対応していません（Chrome/Edge推奨）。'
+              : '認識に失敗しました: ' + err.message;
+    resultEl.innerHTML = `<div style="color:#f87171;">${msg}</div>`;
+  } finally {
+    btnEl.classList.remove('listening');
+    btnEl.textContent = originalLabel;
+  }
+}
+
+// Dictate into an input field (no grading, just transcribe)
+async function dictateInto(inputEl, btnEl) {
+  if (!SpeechRecog) {
+    alert('音声認識はこのブラウザでサポートされていません（Chrome/Edge 推奨）');
+    return;
+  }
+  const originalLabel = btnEl.textContent;
+  btnEl.classList.add('listening');
+  btnEl.textContent = '🎤 Listening...';
+  try {
+    const { alts } = await listen();
+    inputEl.value = (inputEl.value ? inputEl.value + ' ' : '') + alts[0];
+    inputEl.focus();
+  } catch (err) {
+    // silent fail; mic icon goes back to normal
+  } finally {
+    btnEl.classList.remove('listening');
+    btnEl.textContent = originalLabel;
+  }
+}
+
+// ============================================
+// TABS
+// ============================================
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-' + tab.dataset.view).classList.add('active');
+  });
+});
+
+// ============================================
+// VOCAB LIST
+// ============================================
+function renderVocab() {
+  const list = document.getElementById('vocab-list');
+  const vocab = getVocab();
+  list.innerHTML = vocab.map((v, i) => `
+    <div class="vocab-item">
+      <div class="vocab-header">
+        <span class="vocab-num">${i+1}</span>
+        <span class="vocab-en">${escapeHtml(v.en)}</span>
+        <button class="speak-btn" data-text="${escapeHtml(v.en)}">🔊</button>
+        <button class="mic-btn" data-practice-word="${i}">🎤 Practice (word)</button>
+        <span class="vocab-jp">— ${escapeHtml(v.jp)}</span>
+      </div>
+      <div class="vocab-example">
+        <span class="en">"${escapeHtml(v.exEn)}"</span>
+        <button class="speak-btn" data-text="${escapeHtml(v.exEn)}">🔊</button>
+        <button class="mic-btn" data-practice-ex="${i}">🎤 Practice (sentence)</button>
+        <span class="cache-indicator" data-cache-ex="${i}"></span>
+        <br>${escapeHtml(v.exJp)}
+        <div class="practice-result" data-result="${i}"></div>
+      </div>
+    </div>
+  `).join('');
+  list.querySelectorAll('.speak-btn').forEach(b => {
+    b.addEventListener('click', e => { e.stopPropagation(); speak(b.dataset.text); });
+  });
+  list.querySelectorAll('.mic-btn[data-practice-word]').forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      const i = b.dataset.practiceWord;
+      const target = getVocab()[i].en;
+      const resultEl = list.querySelector(`.practice-result[data-result="${i}"]`);
+      practicePronunciation(target, b, resultEl);
+    });
+  });
+  list.querySelectorAll('.mic-btn[data-practice-ex]').forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      const i = b.dataset.practiceEx;
+      const target = getVocab()[i].exEn;
+      const resultEl = list.querySelector(`.practice-result[data-result="${i}"]`);
+      practicePronunciation(target, b, resultEl);
+    });
+  });
+  decorateCacheIndicators();
+}
+
+// Asynchronously decorate each vocab row with a "saved recording" badge +
+// replay button if a cached recording exists for that example sentence.
+async function decorateCacheIndicators() {
+  const list = document.getElementById('vocab-list');
+  if (!list) return;
+  const vocab = getVocab();
+  const indicators = list.querySelectorAll('.cache-indicator[data-cache-ex]');
+  for (const span of indicators) {
+    const i = span.dataset.cacheEx;
+    const v = vocab[i];
+    if (!v) continue;
+    const rec = await recGet(v.exEn);
+    if (rec && rec.best) {
+      const scoreLabel = (rec.best.score == null) ? '録音あり' : `${rec.best.score}%`;
+      span.innerHTML = `<button class="speak-btn cache-play" title="保存済みの録音を再生">💾 ${scoreLabel} ▶</button>`;
+      const btn = span.querySelector('.cache-play');
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const fresh = await recGet(v.exEn); // re-read in case it updated
+        if (fresh && fresh.best && fresh.best.blob) playBlob(fresh.best.blob);
+      });
+    } else {
+      span.innerHTML = '';
+    }
+  }
+}
+renderVocab();
+
+// ============================================
+// FLASHCARDS
+// ============================================
+let flashOrder = getVocab().map((_, i) => i);
+let flashIdx = 0;
+const flashcard = document.getElementById('flashcard');
+const fTerm = document.getElementById('flash-term');
+const fJp = document.getElementById('flash-jp');
+const fEx = document.getElementById('flash-ex');
+const fProg = document.getElementById('flash-progress');
+
+const flashResult = document.getElementById('flash-result');
+function resetFlashForLevel() {
+  flashOrder = getVocab().map((_, i) => i);
+  flashIdx = 0;
+  renderFlash();
+}
+function renderFlash() {
+  const vocab = getVocab();
+  const v = vocab[flashOrder[flashIdx]];
+  fTerm.textContent = v.en;
+  fJp.textContent = v.jp;
+  fEx.innerHTML = `"${escapeHtml(v.exEn)}"<br><span style="color:#7a8294;">${escapeHtml(v.exJp)}</span>`;
+  flashcard.classList.remove('flipped');
+  fProg.textContent = `${flashIdx+1} / ${vocab.length}`;
+  clearRecordedAudio(flashResult);
+  flashResult.classList.remove('shown');
+  flashResult.innerHTML = '';
+  // Show a saved-recording replay button if one exists for this card
+  const targetSentence = v.exEn;
+  recGet(targetSentence).then(rec => {
+    // Guard: card may have changed while awaiting
+    if (getVocab()[flashOrder[flashIdx]].exEn !== targetSentence) return;
+    if (rec && rec.best && rec.best.blob) {
+      const scoreLabel = (rec.best.score == null) ? '録音あり' : `自己ベスト ${rec.best.score}%`;
+      flashResult.classList.add('shown');
+      flashResult.innerHTML = `<span style="color:var(--accent2);font-size:12px;">💾 保存済み録音（${scoreLabel}）</span>
+        <button class="speak-btn cache-play-flash">▶ 再生</button>`;
+      flashResult.querySelector('.cache-play-flash').addEventListener('click', () => playBlob(rec.best.blob));
+    }
+  });
+}
+flashcard.addEventListener('click', () => flashcard.classList.toggle('flipped'));
+document.getElementById('flash-next').addEventListener('click', () => {
+  flashIdx = (flashIdx + 1) % getVocab().length; renderFlash();
+});
+document.getElementById('flash-prev').addEventListener('click', () => {
+  const n = getVocab().length;
+  flashIdx = (flashIdx - 1 + n) % n; renderFlash();
+});
+document.getElementById('flash-speak').addEventListener('click', () => {
+  const v = getVocab()[flashOrder[flashIdx]];
+  speak(v.en + '. ' + v.exEn);
+});
+document.getElementById('flash-practice').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  const v = getVocab()[flashOrder[flashIdx]];
+  // Practice the example sentence (more useful than headword alone)
+  practicePronunciation(v.exEn, btn, flashResult);
+});
+document.getElementById('flash-shuffle').addEventListener('click', () => {
+  flashOrder = flashOrder.sort(() => Math.random() - 0.5);
+  flashIdx = 0; renderFlash();
+});
+renderFlash();
+
+// ============================================
+// ROLEPLAY
+// ============================================
+let currentScenario = null;
+let currentTurn = 0;
+const picker = document.getElementById('scenario-picker');
+const rpArea = document.getElementById('roleplay-area');
+const chat = document.getElementById('chat');
+const hintTags = document.getElementById('hint-tags');
+const sampleBox = document.getElementById('sample-answer');
+const sampleEn = document.getElementById('sample-en');
+const sampleJp = document.getElementById('sample-jp');
+
+function renderScenarios() {
+  const filtered = SCENARIOS.filter(s => s.level === currentLevel);
+  if (filtered.length === 0) {
+    picker.innerHTML = `<div style="color:var(--muted);font-size:13px;padding:12px;">このレベル用のシナリオはまだありません。</div>`;
+    return;
+  }
+  picker.innerHTML = filtered.map(s => `
+    <div class="scenario-card" data-id="${s.id}">
+      <div class="scenario-title">${s.title}</div>
+      <div class="scenario-desc">${s.desc}</div>
+    </div>
+  `).join('');
+  picker.querySelectorAll('.scenario-card').forEach(c => {
+    c.addEventListener('click', () => startScenario(c.dataset.id));
+  });
+}
+renderScenarios();
+
+function startScenario(id) {
+  currentScenario = SCENARIOS.find(s => s.id === id);
+  currentTurn = 0;
+  chat.innerHTML = '';
+  rpArea.style.display = 'block';
+  picker.style.display = 'none';
+  showTurn();
+}
+
+function showTurn() {
+  if (!currentScenario || currentTurn >= currentScenario.turns.length) {
+    addMessage('pm', '✅ Great session! That wraps up this scenario. Click below to pick another.', '✅ いいセッションでした！シナリオ終了です。');
+    hintTags.innerHTML = '';
+    sampleBox.classList.remove('shown');
+    return;
+  }
+  const t = currentScenario.turns[currentTurn];
+  addMessage('pm', t.pm, t.pmJp);
+  speak(t.pm);
+  hintTags.innerHTML = t.hints.map(h => `<span class="hint-tag" data-text="${h}">${h}</span>`).join('');
+  hintTags.querySelectorAll('.hint-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+      const inp = document.getElementById('user-input');
+      inp.value += (inp.value ? ' ' : '') + tag.dataset.text;
+      inp.focus();
+    });
+  });
+  sampleBox.classList.remove('shown');
+  sampleEn.textContent = t.sampleEn;
+  sampleJp.textContent = t.sampleJp;
+}
+
+function addMessage(role, text, jp) {
+  const div = document.createElement('div');
+  div.className = 'message ' + role;
+  div.innerHTML = `
+    <div class="avatar ${role}">${role === 'pm' ? 'PM' : 'You'}</div>
+    <div class="bubble">
+      ${text}
+      ${jp ? `<span class="jp-hint">${jp}</span>` : ''}
+    </div>
+  `;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+document.getElementById('send-btn').addEventListener('click', sendUser);
+document.getElementById('user-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendUser();
+});
+function sendUser() {
+  const inp = document.getElementById('user-input');
+  if (!inp.value.trim()) return;
+  addMessage('user', inp.value, '');
+  inp.value = '';
+  sampleBox.classList.add('shown');
+  // Reset sample practice result so the new turn starts clean
+  const sr = document.getElementById('sample-result');
+  clearRecordedAudio(sr);
+  sr.classList.remove('shown');
+  sr.innerHTML = '';
+}
+document.getElementById('hint-btn').addEventListener('click', () => {
+  sampleBox.classList.add('shown');
+});
+document.getElementById('next-turn-btn').addEventListener('click', () => {
+  currentTurn++;
+  showTurn();
+});
+document.getElementById('reset-scenario-btn').addEventListener('click', () => {
+  rpArea.style.display = 'none';
+  picker.style.display = 'grid';
+  currentScenario = null;
+});
+
+// Dictate user input via mic
+document.getElementById('dictate-btn').addEventListener('click', (e) => {
+  const inp = document.getElementById('user-input');
+  dictateInto(inp, e.currentTarget);
+});
+
+// Practice reading the sample answer aloud
+document.getElementById('sample-practice-btn').addEventListener('click', (e) => {
+  if (!currentScenario || currentTurn >= currentScenario.turns.length) return;
+  const target = currentScenario.turns[currentTurn].sampleEn;
+  const resultEl = document.getElementById('sample-result');
+  practicePronunciation(target, e.currentTarget, resultEl);
+});
+</script>
+</body>
+</html>
